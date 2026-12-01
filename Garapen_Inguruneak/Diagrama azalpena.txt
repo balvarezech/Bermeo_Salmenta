@@ -1,0 +1,47 @@
+BERMEOKO UDALA: SALMENTA-SISTEMAREN EGITURA BERRITUAREN AZALPENA
+
+Dokumentu honek Bermeoko Udaleko salmenta-programarako diseinatutako
+azken egitura azaltzen du. Irakaslearen gomendioak jarraituz, klase
+kopurua murriztu da, sistema sinpleagoa eta eraginkorragoa eginez.
+
+SISTEMAREN OSAGAI NAGUSIAK:
+
+ERABILTZAILEEN HIERARKIA
+
+Erabiltzaile (Abstracta): Oinarrizko atributuak gordetzen ditu.
+
+Administraria: Kudeatzaile nagusia da, produktuak eta erabiltzaileak
+administratzeko metodoekin.
+
+SalmentaErabiltzailea: Dendako saltzailea, salmentak kudeatzen dituena.
+
+PRODUKTUEN KUDEAKETA ETA ENUM-A
+
+Produktua: Artikulu bakoitzaren informazioa (izena, prezioa, stock)
+eta mugimenduen zerrenda gordetzen ditu.
+
+ArtikuluMota (ENUM): Lehen klase bat zena, orain ENUM egitura bat da.
+Honek kategoria finkoak (KONTSERBA, ARROPA, TICKET, BESTELAKOAK)
+modu seguruan kudeatzea ahalbidetzen du, memoria gutxiago erabiliz.
+
+StockMugimendua: Produktu bakoitzari lotutako stock aldaketen
+historiala gordetzen du (Konposizio bidez).
+
+SALMENTA KLASE BAKARRA (FUSIOA)
+
+Salmenta: Lehen bi klasetan (Salmenta eta ArtikuluSalmenta) zegoena
+fitxategi bakar batean fusionatu da.
+
+Egitura: Ticket-aren informazio orokorraz gain (id, data, saltzailea),
+klaseak hiru zerrenda (List) kudeatzen ditu barnean: produktuIdak,
+kantitateak eta prezioak.
+
+Abantailak: Klase gehigarririk gabe, ticket bateko lerro guztiak
+modu arinean gordetzen dira eta "totalaKalkulatu" metodoak automatikoki
+eguneratzen du emaitza.
+
+BILAKETA ETA INTEGRAZIOA
+
+BilaketaKudeatzailea: Sistema osoan bilaketak egiteko motorra da.
+Produktu-izenen bidez, daten bidez edo salmenta-lerroen bidez
+iragazteko gai da, egitura berrietara egokituta.

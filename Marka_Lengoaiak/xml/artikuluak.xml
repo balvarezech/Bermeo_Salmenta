@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE artikuluak SYSTEM "artikuluak.dtd">
+<artikuluak>
+    <artikulua>
+        <id>1</id>
+        <izena><![CDATA[Hegaluzea kontserban]]></izena>
+        <deskribapena><![CDATA[Bermeoko hegaluze hoberena, oliba oliotan]]></deskribapena>
+        <prezioa>12.5</prezioa>
+        <stock>88</stock>
+        <mota><![CDATA[kontserba]]></mota>
+    </artikulua>
+    <artikulua>
+        <id>2</id>
+        <izena><![CDATA[Bermeo Kamiseta]]></izena>
+        <deskribapena><![CDATA[Algodoi organicoko kamiseta urdina]]></deskribapena>
+        <prezioa>19.99</prezioa>
+        <stock>48</stock>
+        <mota><![CDATA[arropa]]></mota>
+    </artikulua>
+    <artikulua>
+        <id>3</id>
+        <izena><![CDATA[Arrain Azoka Ticket]]></izena>
+        <deskribapena><![CDATA[Sarrera orokorra Arrain Azokarako]]></deskribapena>
+        <prezioa>5.0</prezioa>
+        <stock>498</stock>
+        <mota><![CDATA[ticket]]></mota>
+    </artikulua>
+    <artikulua>
+        <id>4</id>
+        <izena><![CDATA[Sardina lata]]></izena>
+        <deskribapena><![CDATA[Sardina zaharrak tomantearekin]]></deskribapena>
+        <prezioa>3.25</prezioa>
+        <stock>199</stock>
+        <mota><![CDATA[kontserba]]></mota>
+    </artikulua>
+    <artikulua>
+        <id>5</id>
+        <izena><![CDATA[JaureWizard sinadura]]></izena>
+        <deskribapena><![CDATA[Hildako baten sinadura]]></deskribapena>
+        <prezioa>100.0</prezioa>
+        <stock>7</stock>
+        <mota><![CDATA[ticket]]></mota>
+    </artikulua>
+</artikuluak>

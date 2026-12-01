@@ -1,0 +1,23 @@
+1st Consult: Select all articles names
+
+/artikuluak/artikulua/izena/text()
+
+2nd Consult: Select all the articles that are low in stock
+
+ /artikuluak/artikulua[stock < 10]/text()
+
+3rd Consult: Slect all articles prizes wich have 'arropa' as type 
+
+/artikuluak/artikulua[mota='arropa']/prezioa/text()
+
+4th Consult: Select all articles names wich have 'ticket' as type and stock quantity higher than 100
+
+/artikuluak/artikulua[mota = 'ticket' and stock > 100]/izena/text()
+
+5th Consult: Select those articles wich are 'kontserba' or 'arropa' type
+
+/artikuluak/artikulua[mota = 'kontserba' or mota = 'arropa']/izena/text()
+
+6th Consult: Slect the first article of the list
+
+/artikuluak/artikulua[1]/izena/text()

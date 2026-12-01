@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bermeo TownHall - Main Page</title>
+
+  <link rel="stylesheet" href="../css/index.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<!-- NAVBAR -->
+<body class="d-flex flex-column min-vh-100">
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top px-4" style="background-color: #00447c; border-bottom: 2px solid #00335d;">
+    <div class="container-fluid">
+      <a class="navbar-brand d-flex align-items-center" href="index.html">
+        <img src="../img/logo.webp" alt="Logo" width="40" height="40" class="d-inline-block align-text-top me-2">
+        <span class="h5 mb-0" style="font-family: 'Montserrat', sans-serif; font-weight: 600;">Bermeo TownHall - Sales</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link active fw-bold" href="index.html">Main Page</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-bold" href="products.html">Products & Sales</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div style="margin-top: 100px;"></div>
+  <!-- DARKNESS MODE -->
+  <div class="d-flex justify-content-end mt-2 me-3 me-lg-5">
+    <button id="darkness-button" class="btn btn-outline-dark bg-light btn-sm shadow-sm px-3" onclick="toggleDarkMode()">
+      <i id="dark-icon" class="fas fa-sun me-1"></i> <span id="dark-text">Light Mode</span>
+    </button>
+  </div>
+  <!-- MAIN INFORMATION -->
+  <div class="container my-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+
+        <div id="body-background-change" class="body-background p-4 p-md-5 shadow-lg mb-4">
+          <h2 class="mb-4 text-center" style="font-family: 'Havoc'; color: #00447c;">
+            Welcome to Bermeo's products management panel!
+          </h2>
+
+          <hr class="mb-4" style="border-top: 2px solid #00447c; opacity: 0.2;">
+
+          <div class="row">
+            <div class="col-md-12">
+              <p style="font-family: 'Montserrat';">
+                Here you can see and manage all the analytical information regarding the products and inventory stocks that the TownHall handles directly.
+              </p>
+            </div>
+          </div>
+        </div>
+        <!-- SALES MAN DOINGS -->  
+        <div id="tasks-container" class="p-4 rounded shadow-sm mb-5 border-top border-primary border-4">
+          <h5 class="fw-bold text-primary"><i class="fas fa-bullhorn me-2"></i>Salesman's tasks and daily reminders:</h5>
+          <ul class="mb-0 mt-3">
+            <li><b>IMPORTANT! </b>Remember to export the XML file everyday before closing the page, refreshing or leaving the work.</li>
+            <li>If you see something that doesn't work as it is supposed to do, please ask for help in the section of support and help.</li>
+            <li>This is a prototype so if you would like to add or change something, you can also suggest it in the section explained before.</li>
+          </ul>
+        </div>
+        <!-- SUMMARY OF THE PRDUCTS -->
+        <div class="row mb-4 pt-2 justify-content-center">
+          <div class="col-md-6 col-lg-4">
+            <div id="summary-title" class="body-background p-3 shadow-sm text-center rounded">
+              <h4 class="mb-0 fw-bold" style="font-family: 'Havoc'; color: #00447c;">
+                <i class="fas fa-calendar-day me-2"></i> Daily Summary
+              </h4>
+            </div>
+          </div>
+        </div>
+
+        <div class="row text-center">
+          <div class="col-md-4 mb-3">
+            <div class="stat-pill p-3 shadow-sm rounded-pill bg-white border border-primary">
+              <span class="fw-bold text-primary"><i class="fas fa-boxes"></i> Total:</span>
+              <span id="total-articles" class="fw-bold">0</span> products available
+            </div>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <div class="stat-pill p-3 shadow-sm rounded-pill bg-white border border-warning">
+              <span class="fw-bold text-warning"><i class="fas fa-exclamation-triangle"></i> Low stock articles:</span>
+              <span id="low-stock-counter" class="fw-bold">0</span> articles
+            </div>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <div class="stat-pill p-3 shadow-sm rounded-pill bg-white border border-success">
+              <span class="fw-bold text-success"><i class="fas fa-check-circle"></i> Total inventory stock:</span>
+              <span id="total-inventory-units" class="fw-bold">0</span> units items
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <!-- FOOTER -->
+  <footer class="mt-auto py-4" style="background-color: #00447c; border-top: 2px solid #00335d;">
+    <div class="container">
+      <div class="row text-center text-white">
+        <div class="col-md-4 mb-3 mb-md-0">
+          <h6 class="fw-bold text-uppercase small">Entity</h6>
+          <p class="mb-0 small">© 2026 Bermeo Townhall</p>
+          <p class="mb-0 small">Products-Sales</p>
+        </div>
+        <div class="col-md-4 mb-3 mb-md-0">
+          <h6 class="fw-bold text-uppercase small">Support & Help</h6>
+          <p class="mb-0 small"><i class="fas fa-envelope"></i> informatika@bermeo.eus</p>
+          <p class="mb-0 small"><i class="fas fa-phone"></i> +34 946 17 91 00</p>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-bold text-uppercase small">Legalities</h6>
+          <a href="#" class="text-white-50 text-decoration-none small d-block">Privacy Policy</a>
+          <a href="#" class="text-white-50 text-decoration-none small d-block">Accessibility</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    function toggleDarkMode() {
+      const bodyElement = document.body;
+      const bodyBg = document.getElementById('body-background-change');
+      const tasks = document.getElementById('tasks-container');
+      const summary = document.getElementById('summary-title');
+      const pills = document.querySelectorAll('.stat-pill');
+      const button = document.getElementById('darkness-button');
+      const icon = document.getElementById('dark-icon');
+      const text = document.getElementById('dark-text');
+
+      bodyElement.classList.toggle('dark-vibe');
+
+      if (bodyBg) bodyBg.classList.toggle('dark-mode-active');
+      if (tasks) tasks.classList.toggle('tasks-dark');
+      if (summary) summary.classList.toggle('dark-mode-active');
+
+      pills.forEach(pill => {
+        pill.classList.toggle('dark-active');
+      });
+
+      if (bodyElement.classList.contains('dark-vibe')) {
+        icon.classList.replace('fa-sun', 'fa-moon');
+        text.innerText = "Dark Mode";
+        button.classList.remove('bg-light', 'btn-outline-dark');
+        button.classList.add('dark-button-style');
+      } else {
+        icon.classList.replace('fa-moon', 'fa-sun');
+        text.innerText = "Light Mode";
+        button.classList.add('bg-light', 'btn-outline-dark');
+        button.classList.remove('dark-button-style');
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", calculateSummary);
+
+    function calculateSummary() {
+      
+      fetch('../xml/artikuluak.xml')
+        .then(response => {
+          if (!response.ok) {
+            throw new Error("Could not find the XML file. HTTP Status: " + response.status);
+          }
+          return response.text();
+        })
+        .then(data => {
+          const parser = new DOMParser();
+          const xmlDoc = parser.parseFromString(data, "text/xml");
+          
+          const parseError = xmlDoc.getElementsByTagName("parsererror");
+          if (parseError.length > 0) {
+            throw new Error("XML Parsing error: " + parseError[0].textContent);
+          }
+
+          let articlesList = xmlDoc.getElementsByTagName("artikulua");
+          if (articlesList.length === 0) articlesList = xmlDoc.getElementsByTagName("articles");
+          if (articlesList.length === 0) articlesList = xmlDoc.getElementsByTagName("articulo");
+
+          console.log("Found tags count inside XML file: " + articlesList.length);
+
+          let totalArticlesCount = articlesList.length;
+          let lowStockCounter = 0;
+          let totalStockSum = 0;
+
+          for (let i = 0; i < articlesList.length; i++) {
+            const stockElement = articlesList[i].getElementsByTagName("stock")[0];
+            
+            if (stockElement && stockElement.textContent) {
+              const stock = parseInt(stockElement.textContent.trim(), 10) || 0;
+              if (stock < 10) {
+                lowStockCounter++;
+              }
+              totalStockSum += stock;
+            }
+          }
+
+          const idTotal = document.getElementById("total-articles");
+          const idLowStock = document.getElementById("low-stock-counter");
+          const idTotalStock = document.getElementById("total-inventory-units");
+
+          if (idTotal) idTotal.innerText = totalArticlesCount;
+          if (idLowStock) idLowStock.innerText = lowStockCounter;
+          if (idTotalStock) idTotalStock.innerText = totalStockSum;
+        })
+        .catch(error => {
+          console.error("Failure logged:", error.message);
+        });
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,111 @@
+/* --------- GENERIC ---------- */
+html, body {
+  height: 100%;
+}
+
+body {
+  width: 100%;
+  font-family: "Montserrat";
+  color: #0c0c0c;
+  background-image: url('../img/main_background.webp');
+  background-attachment: fixed; 
+  background-size: cover; 
+  transition: background-color 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.body-background {
+  background-color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  transition: all 0.3s ease;
+}
+
+#tasks-container {
+    background-color: rgba(0, 68, 124, 0.85); 
+    border-left: 5px solid #00447c;
+    color: #0c0c0c;
+    transition: all 0.3s ease;
+}
+/* --------- FOOTER ---------- */
+.container {
+  flex: 1;
+}
+
+
+
+/* --------- DARKMODE CHANGES ---------- */
+
+
+.body-background.dark-mode-active {
+    background-color: rgba(30, 30, 30, 0.95) !important;
+}
+
+
+.dark-mode-active h2, 
+.dark-mode-active p, 
+.dark-mode-active span,
+.dark-mode-active i {
+    color: #ffffff !important;
+}
+
+
+body.dark-vibe {
+    background-color: #0c0c0c;
+}
+
+
+body.dark-vibe::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; 
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.6); 
+    z-index: -1;
+}
+
+
+.dark-button-style {
+    background-color: #222 !important;
+    color: #ffbe33 !important;
+    border-color: #ffbe33 !important;
+}
+
+.tasks-dark {
+    background-color: rgba(30, 30, 30, 0.95) !important; 
+    color: #ffffff !important;
+    border-left: 5px solid #ffbe33 !important;
+}
+
+.stat-pill.dark-active {
+    background-color: #222 !important;
+    color: #ffffff !important;
+}
+
+#summary-title.dark-mode-active h3 {
+    color: #ffbe33 !important; 
+}
+
+#tasks-container.tasks-dark {
+    background-color: rgba(30, 30, 30, 0.95) !important;
+    color: #ffffff !important;
+    border-left: 5px solid #ffbe33 !important; 
+}
+
+body.dark-vibe .form-control,
+body.dark-vibe .form-select {
+    background-color: #2c2c2c !important;
+    color: #ffffff !important; 
+    border-color: #444444 !important;
+}
+
+body.dark-vibe .form-control::placeholder {
+    color: #aaaaaa !important;
+}
+
+body.dark-vibe .form-label {
+    color: #ffffff !important;
+}

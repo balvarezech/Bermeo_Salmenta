@@ -1,0 +1,64 @@
+services:
+  web:
+    image: nginx:alpine
+    container_name: bermeo_web_server
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    volumes:
+      - ./Marka_Lengoaiak:/usr/share/nginx/html:ro
+      - ./Digitalizazioa/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  db:
+    image: mysql:8.0
+    container_name: bermeo_mysql_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-salmentak_bermeo}
+      MYSQL_USER: ${MYSQL_USER:-erronka_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-erronka_password}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./Datu_Baseak/Datu_Basearen_sorrera:/docker-entrypoint-initdb.d/1_schema.sql:ro
+      - ./Datu_Baseak/Datu_Baserako_datuak:/docker-entrypoint-initdb.d/2_data.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+    networks:
+      - app-network
+
+  dashboard:
+    build: ./Digitalizazioa/dashboard
+    container_name: bermeo_python_dashboard
+    restart: unless-stopped
+    ports:
+      - "${DASHBOARD_PORT:-8501}:8501"
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      DB_NAME: ${MYSQL_DATABASE:-salmentak_bermeo}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  db_data:

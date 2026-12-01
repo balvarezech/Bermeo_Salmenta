@@ -1,0 +1,11 @@
+target/
+bin/
+out/
+*.class
+__pycache__/
+*.pyc
+dist/
+config.properties
+.env
+log.html
+erabiltzaileak.dat

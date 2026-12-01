@@ -1,0 +1,7 @@
+<!ELEMENT artikuluak (artikulua*)>
+<!ELEMENT artikulua (id, izena, mota, prezioa, stock)>
+<!ELEMENT id (#PCDATA)>
+<!ELEMENT izena (#PCDATA)>
+<!ELEMENT mota (#PCDATA)>
+<!ELEMENT prezioa (#PCDATA)>
+<!ELEMENT stock (#PCDATA)>

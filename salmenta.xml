@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<salmenta>
+    <idSaltzailea>1</idSaltzailea>
+    <data>2026-12-01</data>
+    <totala>12.50</totala>
+    <bukatuta>true</bukatuta>
+    <xehetasunak>
+        <artikulua>
+            <id>KO-001</id>
+            <izena><![CDATA[Hegaluzea kontserban]]></izena>
+            <kantitatea>1</kantitatea>
+            <prezioa>12.50</prezioa>
+        </artikulua>
+    </xehetasunak>
+</salmenta>

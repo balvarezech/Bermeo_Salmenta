@@ -1,0 +1,7 @@
+# Bermeo Salmenta - Datu-basearen Konfigurazioa
+# Kopiatu fitxategi hau "config.properties" izenarekin eta egokitu zure ingurunera.
+db.host=localhost
+db.port=3306
+db.name=salmentak_bermeo
+db.user=root
+db.password=rootpassword

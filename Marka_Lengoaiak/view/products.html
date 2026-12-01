@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bermeo - Products Management</title>
+
+    <link rel="stylesheet" href="../css/index.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+    <!-- NAVBAR -->
+   <nav class="navbar navbar-expand-lg navbar-dark fixed-top px-4"
+    style="background-color: #00447c; border-bottom: 2px solid #00335d;">
+    <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center" href="index.html">
+            <img src="../img/logo.webp" alt="Logo" width="40" height="40"
+                class="d-inline-block align-text-top me-2">
+            <span class="h5 mb-0" style="font-family: 'Montserrat', sans-serif; font-weight: 600;">
+                Bermeo TownHall - Sales
+            </span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" 
+            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link fw-bold" href="index.html">Main Page</a></li>
+                <li class="nav-item"><a class="nav-link active fw-bold" href="products.html">Products and Sales</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+    <div style="margin-top: 100px;"></div>
+    <!-- DARKNESS MODE -->
+    <div class="d-flex justify-content-end mt-2 me-3 me-lg-5">
+        <button id="darkness-button" class="btn btn-outline-dark bg-light btn-sm shadow-sm px-3"
+            onclick="toggleDarkMode()">
+            <i id="dark-icon" class="fas fa-sun me-1"></i> <span id="dark-text">Light Mode</span>
+        </button>
+    </div>
+    <!-- PRODUCTS LIST-->
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-11">
+
+                <div id="tasks-container" class="p-4 rounded shadow-sm border-top border-primary border-4 mb-5">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="fw-bold mb-0 text-primary">Inventory List</h4>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Type (Category)</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-products">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- SALES FORM -->
+                <div id="body-background-change" class="body-background p-4 shadow-lg mb-5">
+                    <h3 class="mb-4" style="font-family: 'Havoc'; color: #00447c;">
+                        <i class="fas fa-shopping-cart me-2"></i> Register a new sale
+                    </h3>
+
+                    <form class="row g-3" id="form-sale">
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold"><i class="fas fa-user-tie me-1"></i> Salesman's ID</label>
+                            <input type="number" class="form-control" id="salesman-id" min="1" placeholder="Example: 1"
+                                required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold"><i class="fas fa-calendar-alt me-1"></i> Date</label>
+                            <input type="date" class="form-control" id="sale-date" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold"><i class="fas fa-toggle-on me-1"></i> Situation</label>
+                            <select class="form-select" id="sale-status">
+                                <option value="true" selected>Finished</option>
+                                <option value="false">Pending</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <div class="w-100 p-2 text-center rounded bg-secondary bg-opacity-25 border border-primary">
+                                <span class="small text-muted d-block font-monospace">TOTAL</span>
+                                <span class="h5 mb-0 fw-bold text-primary" id="total-sale">0.00 €</span>
+                            </div>
+                        </div>
+
+                        <hr class="my-4" style="border-top: 1px dashed #00447c; opacity: 0.3;">
+
+                        <h5 class="fw-bold text-secondary mb-2"><i class="fas fa-plus me-1"></i> Add products to the
+                            cart</h5>
+
+                        <div class="col-md-5">
+                            <label class="form-label small fw-bold">Product</label>
+                            <select class="form-select" id="select-producto">
+                                <option value="" disabled selected>Select an article...</option>
+                                <option value="1" data-precio="12.50">Hegaluzea kontserban (12.50€)</option>
+                                <option value="2" data-precio="19.99">Bermeo Kamiseta (19.99€)</option>
+                                <option value="3" data-precio="5.00">Arrain Azoka Ticket (5.00€)</option>
+                                <option value="4" data-precio="3.25">Sardina lata (3.25€)</option>
+                                <option value="5" data-precio="100.00">JaureWizard sinadura (100.00€)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold">Quantity</label>
+                            <input type="number" class="form-control" id="input-quantity" min="1" value="1">
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="button" class="btn btn-outline-primary w-100" onclick="addItemToCart()">
+                                <i class="fas fa-cart-plus me-1"></i> Add to cart
+                            </button>
+                        </div>
+
+                        <div class="col-12 mt-3">
+                            <div class="table-responsive bg-white rounded p-2 border">
+                                <table class="table table-sm table-striped mb-0 align-middle">
+                                    <thead class="table-light small">
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Quantity</th>
+                                            <th>Price per unit</th>
+                                            <th>Subtotal</th>
+                                            <th class="text-center">Remove</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="temporary-cart-list" class="small">
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted py-3">No products have been
+                                                added to the cart</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="col-12 mt-4 text-end">
+                            <button type="button" class="btn btn-success px-5 py-2 shadow" onclick="generateSaleXml()">
+                                <i class="fas fa-file-code me-2"></i> Finish the sale and export it
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-auto py-4" style="background-color: #00447c; border-top: 2px solid #00335d;">
+        <div class="container">
+            <div class="row text-center text-white">
+                <div class="col-md-4 mb-3 mb-md-0">
+                    <h6 class="fw-bold text-uppercase small">Entity</h6>
+                    <p class="mb-0 small">© 2026 Bermeo Townhall</p>
+                    <p class="mb-0 small">Products-Sales</p>
+                </div>
+                <div class="col-md-4 mb-3 mb-md-0">
+                    <h6 class="fw-bold text-uppercase small">Support & Help</h6>
+                    <p class="mb-0 small"><i class="fas fa-envelope"></i> informatika@bermeo.eus</p>
+                    <p class="mb-0 small"><i class="fas fa-phone"></i> +34 946 17 91 00</p>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="fw-bold text-uppercase small">Legalities</h6>
+                    <a href="#" class="text-white-50 text-decoration-none small d-block">Privacy Policy</a>
+                    <a href="#" class="text-white-50 text-decoration-none small d-block">Accessibility</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        function toggleDarkMode() {
+            const bodyElement = document.body;
+            const bgContainer = document.getElementById('body-background-change');
+            const tasksContainer = document.getElementById('tasks-container');
+            const tableHeader = document.querySelector('thead');
+            const button = document.getElementById('darkness-button');
+            const icon = document.getElementById('dark-icon');
+            const text = document.getElementById('dark-text');
+
+            bodyElement.classList.toggle('dark-vibe');
+            if (bgContainer) bgContainer.classList.toggle('dark-mode-active');
+            if (tasksContainer) tasksContainer.classList.toggle('tasks-dark');
+
+            if (bodyElement.classList.contains('dark-vibe')) {
+                icon.classList.replace('fa-sun', 'fa-moon');
+                text.innerText = "Dark Mode";
+                if (tableHeader) tableHeader.className = "table-dark";
+                button.classList.remove('bg-light', 'btn-outline-dark');
+                button.classList.add('dark-button-style');
+            } else {
+                icon.classList.replace('fa-moon', 'fa-sun');
+                text.innerText = "Light Mode";
+                if (tableHeader) tableHeader.className = "table-light";
+                button.classList.add('bg-light', 'btn-outline-dark');
+                button.classList.remove('dark-button-style');
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", loadProductsXML);
+
+        function loadProductsXML() {
+            fetch('../xml/artikuluak.xml')
+                .then(response => response.text())
+                .then(data => {
+                    const parser = new DOMParser();
+                    const xmlDoc = parser.parseFromString(data, "text/xml");
+
+
+                    const articulos = xmlDoc.getElementsByTagName("artikulua");
+                    const table = document.getElementById("table-products");
+
+                    let htmlContent = "";
+
+                    for (let i = 0; i < articulos.length; i++) {
+                        const id = articulos[i].getElementsByTagName("id")[0].textContent;
+                        const izena = articulos[i].getElementsByTagName("izena")[0].textContent;
+                        const mota = articulos[i].getElementsByTagName("mota")[0].textContent;
+                        const prezioa = parseFloat(articulos[i].getElementsByTagName("prezioa")[0].textContent).toFixed(2);
+                        const stock = parseInt(articulos[i].getElementsByTagName("stock")[0].textContent);
+
+                        const badgeColor = stock < 10 ? 'bg-danger' : 'bg-success';
+
+                        htmlContent += `
+                    <tr>
+                        <td>#${id}</td>
+                        <td class="fw-bold">${izena}</td>
+                        <td><span class="badge bg-secondary text-capitalize">${mota}</span></td>
+                        <td>${prezioa} €</td>
+                        <td><span class="badge ${badgeColor}">${stock} units</span></td>
+                    </tr>
+                `;
+                    }
+
+                    table.innerHTML = htmlContent;
+                })
+                .catch(error => {
+                    console.error("Error loading XML file:", error);
+                    document.getElementById("table-products").innerHTML = `
+                <tr>
+                    <td colspan="5" class="text-center text-danger">Unable to load the product list.</td>
+                </tr>
+            `;
+                });
+        }
+
+        let productList = [];
+        let quantityList = [];
+        let priceList = [];
+        let totalAmount = 0.0;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const dateInput = document.getElementById("sale-date");
+            if (dateInput) {
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.value = today;
+            }
+        });
+
+        function addItemToCart() {
+            const select = document.getElementById("select-producto");
+            const inputQuantity = document.getElementById("input-quantity");
+
+            if (!select.value) {
+                alert("Please select a product.");
+                return;
+            }
+
+            const id = parseInt(select.value);
+            const productName = select.options[select.selectedIndex].text.split(" (")[0];
+            const price = parseFloat(select.options[select.selectedIndex].getAttribute("data-precio"));
+            const quantity = parseInt(inputQuantity.value);
+
+            if (quantity <= 0 || isNaN(quantity)) {
+                alert("Invalid quantity.");
+                return;
+            }
+
+            productList.push({ id: id, name: productName });
+            quantityList.push(quantity);
+            priceList.push(price);
+
+            updateCartTable();
+        }
+
+        function updateCartTable() {
+            const cartTableBody = document.getElementById("temporary-cart-list");
+            if (productList.length === 0) {
+                cartTableBody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-3">No items selected.</td></tr>`;
+                document.getElementById("total-sale").innerText = "0.00 €";
+                return;
+            }
+
+            let html = "";
+            totalAmount = 0.0;
+
+            for (let i = 0; i < productList.length; i++) {
+                const subtotal = quantityList[i] * priceList[i];
+                totalAmount += subtotal;
+
+                html += `
+            <tr>
+                <td class="fw-bold">${productList[i].name}</td>
+                <td>${quantityList[i]} units</td>
+                <td>${priceList[i].toFixed(2)} €</td>
+                <td class="fw-bold text-dark">${subtotal.toFixed(2)} €</td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeFromCart(${i})">
+                        <i class="fas fa-times-circle"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+            }
+
+            cartTableBody.innerHTML = html;
+            document.getElementById("total-sale").innerText = totalAmount.toFixed(2) + " €";
+        }
+
+        function removeFromCart(index) {
+            productList.splice(index, 1);
+            quantityList.splice(index, 1);
+            priceList.splice(index, 1);
+            updateCartTable();
+        }
+
+        function generateSaleXml() {
+            const salesmanId = document.getElementById("salesman-id").value;
+            const saleDate = document.getElementById("sale-date").value;
+            const isFinished = document.getElementById("sale-status").value;
+
+            if (!salesmanId || productList.length === 0) {
+                alert("Missing data or the cart is empty.");
+                return;
+            }
+
+
+            let xmlText = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+            xmlText += `<salmenta>\n`;
+            xmlText += `    <idSaltzailea>${salesmanId}</idSaltzailea>\n`;
+            xmlText += `    <data>${saleDate}</data>\n`;
+            xmlText += `    <totala>${totalAmount.toFixed(2)}</totala>\n`;
+            xmlText += `    <bukatuta>${isFinished}</bukatuta>\n`;
+            xmlText += `    <xehetasunak>\n`;
+
+            for (let i = 0; i < productList.length; i++) {
+                xmlText += `        <artikulua>\n`;
+                xmlText += `            <id>${productList[i].id}</id>\n`;
+                xmlText += `            <izena><![CDATA[${productList[i].name}]]></izena>\n`;
+                xmlText += `            <kantitatea>${quantityList[i]}</kantitatea>\n`;
+                xmlText += `            <prezioa>${priceList[i].toFixed(2)}</prezioa>\n`;
+                xmlText += `        </artikulua>\n`;
+            }
+
+            xmlText += `    </xehetasunak>\n`;
+            xmlText += `</salmenta>`;
+
+            const blob = new Blob([xmlText], { type: "text/xml" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `salmenta_${salesmanId}_${new Date().getTime()}.xml`;
+            link.click();
+
+
+            productList = []; quantityList = []; priceList = [];
+            updateCartTable();
+            document.getElementById("salesman-id").value = "";
+        }
+    </script>
+</body>
+
+</html>
