@@ -1,6 +1,7 @@
 package dao;
 
 import model.OrgakoLerroa;
+import model.SalmentaItxaronean;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -86,5 +87,52 @@ class SalmentaEtaStockTest {
         assertEquals(2, txostena.size());
         assertTrue(txostena.stream().anyMatch(r -> r.startsWith(idSalmenta + ";;") && r.contains("Herriko historia liburua")));
         assertTrue(txostena.stream().anyMatch(r -> r.startsWith(idSalmenta + ";;") && r.contains("Sarrera orokorra")));
+    }
+
+    @Test
+    void itxaronekoSalmentaGordeBerreskuratuEtaAmaituTest() {
+        String gaur = LocalDate.now().toString();
+
+        // 1. Orga itxaronean gorde (stock-a EZ da aldatu behar)
+        List<OrgakoLerroa> hasiera = List.of(
+                new OrgakoLerroa("LI-001", "Bermeoko Historia", 18.50, 2),
+                new OrgakoLerroa("CD-001", "Bermeoko Kantak", 12.00, 1)
+        );
+        int idDraft = salmentaDao.gordeItxaronean(null, 3, gaur, hasiera);
+        assertTrue(idDraft > 0);
+        assertEquals(15, prodDao.lortuStock("LI-001"), "Itxaroneko salmentak ez du stockik deskontatu behar");
+        assertEquals(10, prodDao.lortuStock("CD-001"));
+        assertEquals(0, prodDao.lortuSalmentakTxostena(gaur, gaur).size());
+
+        List<SalmentaItxaronean> itxaronekoak = salmentaDao.lortuItxaronekoSalmentak(3);
+        assertEquals(1, itxaronekoak.size());
+        assertEquals(idDraft, itxaronekoak.get(0).getIdSalmenta());
+        assertEquals(2, itxaronekoak.get(0).getLerroKopurua());
+        assertEquals(3, itxaronekoak.get(0).getUnitateGuztira());
+
+        // 2. Itxaroneko bera eguneratu
+        List<OrgakoLerroa> eguneratua = List.of(
+                new OrgakoLerroa("LI-001", "Bermeoko Historia", 18.50, 3)
+        );
+        assertEquals(idDraft, salmentaDao.gordeItxaronean(idDraft, 3, gaur, eguneratua));
+        List<OrgakoLerroa> lerroakDb = salmentaDao.lortuSalmentarenLerroak(idDraft);
+        assertEquals(1, lerroakDb.size());
+        assertEquals(3, lerroakDb.get(0).getKantitatea());
+
+        // 3. Itxaroneko salmenta amaitu (bukatuta = true, stock-a deskontatu)
+        int amaieraId = salmentaDao.erregistratuSalmentaOsoa(idDraft, 3, gaur, eguneratua);
+        assertEquals(idDraft, amaieraId);
+        assertTrue(salmentaDao.lortuItxaronekoSalmentak(3).isEmpty());
+        assertEquals(12, prodDao.lortuStock("LI-001"));
+        assertEquals(1, prodDao.lortuSalmentakTxostena(gaur, gaur).size());
+
+        // Amaitutako salmenta bat ezin da ezabatu itxaronekoen metodotik
+        assertFalse(salmentaDao.ezabatuItxaronekoSalmenta(idDraft));
+
+        // 4. Beste itxaroneko bat sortu eta baztertu/ezabatu
+        int idDraft2 = salmentaDao.gordeItxaronean(null, 3, gaur, hasiera);
+        assertTrue(idDraft2 > 0);
+        assertTrue(salmentaDao.ezabatuItxaronekoSalmenta(idDraft2));
+        assertTrue(salmentaDao.lortuItxaronekoSalmentak(3).isEmpty());
     }
 }

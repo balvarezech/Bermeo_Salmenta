@@ -70,7 +70,7 @@ public class TxostenEsportatzailea {
         try (XSSFWorkbook workbook = new XSSFWorkbook()) {
             String orriIzena = (izenburua != null && !izenburua.trim().isEmpty())
                     ? izenburua.trim().replaceAll("[\\\\/?*\\[\\]:]", "_")
-                    : "Txostena";
+                    : I18n.t("export.default.sheet");
             if (orriIzena.length() > 31) {
                 orriIzena = orriIzena.substring(0, 31);
             }
@@ -122,7 +122,8 @@ public class TxostenEsportatzailea {
             Row titleRow = sheet.createRow(0);
             titleRow.setHeightInPoints(26);
             Cell titleCell = titleRow.createCell(0);
-            titleCell.setCellValue("BERMEOKO UDALA - " + (izenburua != null ? izenburua.toUpperCase() : "TXOSTENA"));
+            titleCell.setCellValue(I18n.t("app.entity").toUpperCase() + " - "
+                    + (izenburua != null ? izenburua.toUpperCase() : I18n.t("export.default.sheet").toUpperCase()));
             titleCell.setCellStyle(titleStyle);
             if (zutabeak.length > 1) {
                 sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, zutabeak.length - 1));
@@ -134,7 +135,7 @@ public class TxostenEsportatzailea {
             Cell subCell = subRow.createCell(0);
             String ordua = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
             int rowCount = datuak != null ? datuak.length : 0;
-            subCell.setCellValue("Sortze-data: " + ordua + "   |   Erregistro kopurua: " + rowCount);
+            subCell.setCellValue(I18n.tf("export.created.at", ordua, rowCount));
             subCell.setCellStyle(subtitleStyle);
             if (zutabeak.length > 1) {
                 sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, zutabeak.length - 1));
@@ -213,7 +214,7 @@ public class TxostenEsportatzailea {
                     Cell cell = totalRow.createCell(c);
                     cell.setCellStyle(totalStyle);
                     if (c == totalZutabeIndizea - 1 || (totalZutabeIndizea == 0 && c == 0)) {
-                        cell.setCellValue("GUZTIRA:");
+                        cell.setCellValue(I18n.t("export.total.label"));
                     } else if (c == totalZutabeIndizea) {
                         cell.setCellValue(totalBatura);
                     }
@@ -257,13 +258,14 @@ public class TxostenEsportatzailea {
             Font headerFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, Color.WHITE);
             Font cellFont = FontFactory.getFont(FontFactory.HELVETICA, 8f, new Color(30, 41, 59));
 
-            Paragraph title = new Paragraph("BERMEOKO UDALA - " + (izenburua != null ? izenburua.toUpperCase() : "TXOSTENA"), titleFont);
+            Paragraph title = new Paragraph(I18n.t("app.entity").toUpperCase() + " - "
+                    + (izenburua != null ? izenburua.toUpperCase() : I18n.t("export.default.sheet").toUpperCase()), titleFont);
             title.setSpacingAfter(4f);
             doc.add(title);
 
             String dataGaur = LocalDate.now().toString();
             int rowCount = datuak != null ? datuak.length : 0;
-            Paragraph meta = new Paragraph("Sortze-data: " + dataGaur + "   |   Erregistro kopurua: " + rowCount, subFont);
+            Paragraph meta = new Paragraph(I18n.tf("export.created.at", dataGaur, rowCount), subFont);
             meta.setSpacingAfter(12f);
             doc.add(meta);
 
@@ -341,14 +343,21 @@ public class TxostenEsportatzailea {
     private static boolean daDiruZutabea(String header) {
         if (header == null) return false;
         String h = header.toLowerCase();
-        return h.contains("€") || h.contains("prezioa") || h.contains("subtotala") || h.contains("totala");
+        return h.contains("€") || h.contains("prezioa") || h.contains("precio")
+                || h.contains("subtotala") || h.contains("subtotal")
+                || h.contains("totala") || h.contains("total");
     }
 
     private static boolean daOsoaZutabea(String header) {
         if (header == null) return false;
         String h = header.toLowerCase();
-        return h.equals("kantitatea") || h.equals("stock") || h.equals("minimoa") || h.equals("st.min")
-                || h.equals("id salmenta") || h.equals("id mugimendua");
+        return h.equals("kantitatea") || h.equals("cantidad")
+                || h.equals("stock") || h.equals("minimoa") || h.equals("mínimo")
+                || h.equals("st.min") || h.equals("st. min") || h.equals("st.mín") || h.equals("st. mín")
+                || h.equals("id salmenta") || h.equals("id venta")
+                || h.equals("id mugimendua") || h.equals("id movimiento")
+                || h.equals("lerroak") || h.equals("líneas")
+                || h.equals("unitateak") || h.equals("unidades");
     }
 
     private static Double saiatuDouble(String s) {

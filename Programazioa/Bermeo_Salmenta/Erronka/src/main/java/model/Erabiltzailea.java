@@ -14,6 +14,7 @@ public abstract class Erabiltzailea implements java.io.Serializable {
 	private String erabiltzailea;
 	private String pasahitza;
 	private String emaila;
+	private String rola;
 	
 	/**
 	 * Erabiltzailearen eraikitzaile hutsa.
@@ -123,6 +124,42 @@ public abstract class Erabiltzailea implements java.io.Serializable {
 	public void setEmaila(String emaila) {
 		this.emaila = emaila;
 	}
+
+	/**
+	 * Erabiltzailearen rola itzultzen du ('administraria', 'kudeatzailea' edo 'salmenta_erabiltzailea').
+	 */
+	public String getRola() {
+		if (rola != null && !rola.trim().isEmpty()) {
+			return rola;
+		}
+		if (this instanceof Kudeatzailea) {
+			return "kudeatzailea";
+		}
+		if (this instanceof Administraria) {
+			return "administraria";
+		}
+		return "salmenta_erabiltzailea";
+	}
+
+	/**
+	 * Erabiltzailearen rola ezartzen du.
+	 */
+	public void setRola(String rola) {
+		this.rola = rola;
+	}
+
+	public boolean isAdministraria() {
+		return "administraria".equalsIgnoreCase(getRola());
+	}
+
+	public boolean isKudeatzailea() {
+		return "kudeatzailea".equalsIgnoreCase(getRola());
+	}
+
+	public boolean isSaltzailea() {
+		return "salmenta_erabiltzailea".equalsIgnoreCase(getRola());
+	}
+
 	/**
 	 * Erabiltzalearen xehetasunen deskripzioa lortzen du.
 	 */

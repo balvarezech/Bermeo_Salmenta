@@ -1,15 +1,16 @@
 USE salmentak_bermeo;
 
--- 1. ERABILTZAILEAK
+-- 1. ERABILTZAILEAK (PBKDF2-SHA256 bidez zifratutako pasahitzak)
+-- Garapen-kredentzialak: jartetxe / 1234 | amendi / abcd | mgoiko / 5678
 -- Administrari nagusia
 INSERT INTO erabiltzailea (erabiltzaileIzena, abizena, erabiltzailea, email, pasahitza, rola, idAdministraria) 
-VALUES ('Jon', 'Artetxe', 'jartetxe', 'jon@bermeo.eus', '1234', 'administraria', NULL);
+VALUES ('Jon', 'Artetxe', 'jartetxe', 'jon@bermeo.eus', '$pbkdf2-sha256$120000$PeDQzXPiNQFXpCQ7ErPFrA==$05y+B/vax/Tmuo69SCWoYY4HwbgK8k9ZPEwGsCe+Aes=', 'administraria', NULL);
 
 -- Erabiltzaileak
 INSERT INTO erabiltzailea (erabiltzaileIzena, abizena, erabiltzailea, email, pasahitza, rola, idAdministraria) 
 VALUES 
-('Ane', 'Mendizabal', 'amendi', 'ane@bermeo.eus', 'abcd', 'kudeatzailea', 1),
-('Mikel', 'Goikoetxea', 'mgoiko', 'mikel@bermeo.eus', '5678', 'salmenta_erabiltzailea', 1);
+('Ane', 'Mendizabal', 'amendi', 'ane@bermeo.eus', '$pbkdf2-sha256$120000$lPGmIgDhXEqx0qfJnKNO2Q==$Ee1/kzdYRSZjvFtw0csrtyIXJ6V4DjSwfB4YrMMftsk=', 'kudeatzailea', 1),
+('Mikel', 'Goikoetxea', 'mgoiko', 'mikel@bermeo.eus', '$pbkdf2-sha256$120000$QyagoWg7nLQOhAArq91MNQ==$nard+U1gHanZVzT0pILVfdDbxYVfSEqsUcCP7AXcfDo=', 'salmenta_erabiltzailea', 1);
 
 -- 2. PRODUKTUAK (ID pertsonalizatuak aurrizkiekin: LI, CD, SA, KO, AR)
 INSERT INTO produktua (idProduktua, produktuIzena, deskribapena, prezioa, stock, stock_minimoa, mota) 

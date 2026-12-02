@@ -45,7 +45,7 @@ st.title("📊 Salmentak Bermeo - Aginte-koadroa")
 st.markdown("Enpresaren datu garrantzitsuenak modu bisual batean aztertzeko eta Excel-era esportatzeko panela.")
 
 try:
-    total_sales_q = "SELECT COALESCE(SUM(totala), 0) as total FROM salmenta"
+    total_sales_q = "SELECT COALESCE(SUM(totala), 0) as total FROM salmenta WHERE bukatuta = TRUE"
     total_sales = float(run_query(total_sales_q)[0]["total"] or 0)
 
     total_products_q = "SELECT COUNT(*) as total FROM produktua"
@@ -79,7 +79,7 @@ try:
     with col_chart1:
         st.subheader("📈 Salmenten Bilakaera")
         sales_data = run_query(
-            "SELECT data, SUM(totala) as eguneko_salmenta FROM salmenta GROUP BY data ORDER BY data"
+            "SELECT data, SUM(totala) as eguneko_salmenta FROM salmenta WHERE bukatuta = TRUE GROUP BY data ORDER BY data"
         )
         if sales_data:
             df_sales = pd.DataFrame(sales_data)
@@ -101,7 +101,9 @@ try:
             SELECT CONCAT(p.idProduktua, ' - ', p.produktuIzena) AS produktua,
                    SUM(sd.kantitatea) AS kantitatea
             FROM saldu_da sd
+            JOIN salmenta s ON sd.idSalmenta = s.idSalmenta
             JOIN produktua p ON sd.idProduktua = p.idProduktua
+            WHERE s.bukatuta = TRUE
             GROUP BY p.idProduktua, p.produktuIzena
             ORDER BY kantitatea DESC LIMIT 5
         """
@@ -175,6 +177,7 @@ try:
         JOIN erabiltzailea e ON s.idSaltzailea = e.idErabiltzailea
         LEFT JOIN saldu_da sd ON s.idSalmenta = sd.idSalmenta
         LEFT JOIN produktua p ON sd.idProduktua = p.idProduktua
+        WHERE s.bukatuta = TRUE
         ORDER BY s.data DESC, s.idSalmenta DESC, p.idProduktua ASC
     """
     sales_details = run_query(sales_detail_q)

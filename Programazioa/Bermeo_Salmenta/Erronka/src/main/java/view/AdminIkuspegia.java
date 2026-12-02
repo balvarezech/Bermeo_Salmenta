@@ -1,67 +1,85 @@
 package view;
 
 import model.Erabiltzailea;
+import util.I18n;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 public class AdminIkuspegia extends JFrame {
-
-    private final Color KOLORE_ATZEKOA = UiTema.BG_APP;
-    private final Color SIDEBAR_KOLOREA = UiTema.SLATE_DARK;
-    private final Color SIDEBAR_HOVER = UiTema.SLATE_HOVER;
-    private final Color KOLORE_TESTUA_SIDEBAR = new Color(226, 232, 240);
-    private final Color KOLORE_AZPIMARRATUA = UiTema.SKY_BRIGHT;
 
     private CardLayout cardLayout;
     private JPanel panelEdukia;
     private JPanel panelMenuHasi;
     private JLabel dashboardTitle;
+    private JLabel lblAzpitituluGoiburua;
+    private JLabel lblEgoeraMezua;
+    private JLabel lblKargatzen;
+    private Timer egoeraTimer;
     private JLabel lblLogo;
+    private JLabel lblOngiEtorri;
+    private JLabel lblAdminKategoria;
     private JPanel panelAbisuak;
+    private JPanel panelOfflineAbisua;
+    private SalmentaGrafikoPanela grafikoPanela;
+    private String unekoPanela = "MENUA";
     private JLabel lblErabIzenaSidebar;
     private String avatarHizkia = "A";
+    private Erabiltzailea unekoErabiltzailea;
+    private boolean administrariaDa = true;
 
     private final JLabel[] lblKpiSalmentakGuztira = new JLabel[1];
     private final JLabel[] lblKpiGaurkoSalmentak = new JLabel[1];
     private final JLabel[] lblKpiArtikuluKopurua = new JLabel[1];
     private final JLabel[] lblKpiStockAbisuak = new JLabel[1];
 
-    private JButton btnArtikuluBerria, btnAldaketa, btnMugimenduakIkusi,
+    private JButton btnHasiera, btnArtikuluBerria, btnAldaketa, btnMugimenduakIkusi,
             btnMugimenduBerria, btnArtikuluaBilatu, btnInprimatu, btnErabiltzaileak, btnIrten;
+    private JButton btnEguneratuDashboard, btnGoiburukoEkintza, btnGaia, btnHizkuntza, btnProfila;
 
     private JComboBox<String> cbDenboraEpea;
     private DefaultListModel<String> salduenakEredua;
+
+    private Consumer<String> onBerrituStockKlik;
+    private Runnable onKpiArtikuluakKlik;
+    private Runnable onKpiStockAbisuakKlik;
 
     public AdminIkuspegia() {
         btnIrten = new JButton();
         btnIrten.setVisible(false);
         osagaiakHasieratu();
+        konfiguratuLasterbideak();
     }
 
     private void osagaiakHasieratu() {
-        setTitle("Administrari Panela - Bermeoko Udala");
+        setTitle(I18n.t("admin.window.title"));
         setSize(1280, 820);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
         JPanel panelNagusia = new JPanel(new BorderLayout());
-        panelNagusia.setBackground(KOLORE_ATZEKOA);
+        panelNagusia.setBackground(UiTema.bgApp());
 
         panelNagusia.add(sortuSidebar(), BorderLayout.WEST);
 
         JPanel panelZentroa = new JPanel(new BorderLayout());
-        panelZentroa.add(sortuGoiburua(), BorderLayout.NORTH);
+        JPanel panelGoikoa = new JPanel(new BorderLayout());
+        panelGoikoa.add(sortuGoiburua(), BorderLayout.NORTH);
+        panelOfflineAbisua = UiTema.sortuOfflineAbisuaPanela();
+        panelGoikoa.add(panelOfflineAbisua, BorderLayout.SOUTH);
+        panelZentroa.add(panelGoikoa, BorderLayout.NORTH);
 
         cardLayout = new CardLayout();
         panelEdukia = new JPanel(cardLayout);
-        panelEdukia.setBackground(KOLORE_ATZEKOA);
+        panelEdukia.setBackground(UiTema.bgApp());
 
         panelMenuHasi = sortuDashboardPanela();
         panelEdukia.add(panelMenuHasi, "MENUA");
@@ -73,69 +91,79 @@ public class AdminIkuspegia extends JFrame {
     }
 
     private JPanel sortuSidebar() {
+        Color sidebarBg = UiTema.sidebarBg();
         JPanel sidebar = new JPanel();
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
-        sidebar.setBackground(SIDEBAR_KOLOREA);
+        sidebar.setBackground(sidebarBg);
         sidebar.setPreferredSize(new Dimension(270, 0));
         sidebar.setMinimumSize(new Dimension(270, 0));
         sidebar.setMaximumSize(new Dimension(270, Integer.MAX_VALUE));
         sidebar.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, new Color(0, 0, 0, 50)));
 
-        JPanel logoPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 20));
-        logoPanel.setBackground(SIDEBAR_KOLOREA);
+        JPanel logoPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 16));
+        logoPanel.setBackground(sidebarBg);
         logoPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        logoPanel.setMaximumSize(new Dimension(270, 122));
 
         lblLogo = new JLabel();
         lblLogo.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        ImageIcon logo = UiTema.kargatuLogoa(225, 85);
+        lblLogo.setToolTipText(I18n.t("admin.logo.tooltip"));
+        ImageIcon logo = UiTema.kargatuLogoa(214, 78);
         if (logo != null) {
             lblLogo.setIcon(logo);
         } else {
-            lblLogo.setText("BERMEOKO UDALA");
+            lblLogo.setText(I18n.t("login.logo.fallback"));
             lblLogo.setFont(new Font("Segoe UI", Font.BOLD, 18));
             lblLogo.setForeground(Color.WHITE);
         }
-        logoPanel.add(lblLogo);
+        logoPanel.add(UiTema.bilduLogoa(lblLogo));
 
         sidebar.add(logoPanel);
-        sidebar.add(Box.createRigidArea(new Dimension(0, 8)));
+        sidebar.add(Box.createRigidArea(new Dimension(0, 4)));
 
-        btnArtikuluBerria = sortuSidebarBotoia("Artikulu Berria");
-        btnAldaketa = sortuSidebarBotoia("Aldaketa");
-        btnArtikuluaBilatu = sortuSidebarBotoia("Bilatu");
-        btnMugimenduakIkusi = sortuSidebarBotoia("Mugimenduak");
-        btnMugimenduBerria = sortuSidebarBotoia("Mugimendu Berria");
-        btnInprimatu = sortuSidebarBotoia("Txostenak");
-        btnErabiltzaileak = sortuSidebarBotoia("Erabiltzaileak");
+        btnHasiera = sortuSidebarBotoia(I18n.t("admin.menu.home"), UiTema.Ikonoa.HASIERA);
+        btnHasiera.putClientProperty("active", true);
+        btnArtikuluBerria = sortuSidebarBotoia(I18n.t("admin.menu.new.article"), UiTema.Ikonoa.GEHITU);
+        btnAldaketa = sortuSidebarBotoia(I18n.t("admin.menu.edit.article"), UiTema.Ikonoa.EDITATU);
+        btnArtikuluaBilatu = sortuSidebarBotoia(I18n.t("admin.menu.search.article"), UiTema.Ikonoa.BILATU);
+        btnMugimenduakIkusi = sortuSidebarBotoia(I18n.t("admin.menu.movements"), UiTema.Ikonoa.MUGIMENDUAK);
+        btnMugimenduBerria = sortuSidebarBotoia(I18n.t("admin.menu.new.movement"), UiTema.Ikonoa.MUGIMENDU_BERRIA);
+        btnInprimatu = sortuSidebarBotoia(I18n.t("admin.menu.reports"), UiTema.Ikonoa.TXOSTENAK);
+        btnErabiltzaileak = sortuSidebarBotoia(I18n.t("admin.menu.users"), UiTema.Ikonoa.ERABILTZAILEAK);
 
-        gehituKategoriaMenuari(sidebar, "ARTIKULUAK");
+        sidebar.add(btnHasiera);
+        sidebar.add(Box.createRigidArea(new Dimension(0, 12)));
+
+        gehituKategoriaMenuari(sidebar, I18n.t("admin.menu.cat.articles"));
         sidebar.add(btnArtikuluBerria);
         sidebar.add(btnAldaketa);
         sidebar.add(btnArtikuluaBilatu);
 
-        sidebar.add(Box.createRigidArea(new Dimension(0, 15)));
-        gehituKategoriaMenuari(sidebar, "STOCK ETA SALMENTAK");
+        sidebar.add(Box.createRigidArea(new Dimension(0, 12)));
+        gehituKategoriaMenuari(sidebar, I18n.t("admin.menu.cat.stock"));
         sidebar.add(btnMugimenduakIkusi);
         sidebar.add(btnMugimenduBerria);
 
-        sidebar.add(Box.createRigidArea(new Dimension(0, 15)));
-        gehituKategoriaMenuari(sidebar, "ADMINISTRAZIOA");
+        sidebar.add(Box.createRigidArea(new Dimension(0, 12)));
+        lblAdminKategoria = gehituKategoriaMenuari(sidebar, I18n.t("admin.menu.cat.admin"));
         sidebar.add(btnInprimatu);
         sidebar.add(btnErabiltzaileak);
 
         sidebar.add(Box.createVerticalGlue());
 
-        JPanel userPanel = new JPanel(new BorderLayout(10, 0));
-        userPanel.setBackground(SIDEBAR_KOLOREA);
-        userPanel.setBorder(BorderFactory.createCompoundBorder(
+        JPanel userFooter = new JPanel(new BorderLayout(0, 10));
+        userFooter.setBackground(sidebarBg);
+        userFooter.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(255, 255, 255, 30)),
-                new EmptyBorder(15, 20, 15, 20)
+                new EmptyBorder(14, 16, 16, 16)
         ));
-        userPanel.setMinimumSize(new Dimension(270, 75));
-        userPanel.setPreferredSize(new Dimension(270, 75));
-        userPanel.setMaximumSize(new Dimension(270, 75));
-        userPanel.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        userPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        userFooter.setMinimumSize(new Dimension(270, 118));
+        userFooter.setPreferredSize(new Dimension(270, 118));
+        userFooter.setMaximumSize(new Dimension(270, 118));
+        userFooter.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JPanel userInfo = new JPanel(new BorderLayout(10, 0));
+        userInfo.setOpaque(false);
 
         JLabel avatar = new JLabel() {
             @Override
@@ -145,207 +173,317 @@ public class AdminIkuspegia extends JFrame {
                 g2.setColor(UiTema.SKY_BRIGHT);
                 g2.fillOval(0, 0, getWidth(), getHeight());
                 g2.setColor(Color.WHITE);
-                g2.setFont(new Font("Segoe UI", Font.BOLD, 18));
+                g2.setFont(new Font("Segoe UI", Font.BOLD, 17));
                 FontMetrics fm = g2.getFontMetrics();
                 g2.drawString(avatarHizkia, (getWidth() - fm.stringWidth(avatarHizkia)) / 2,
                         (getHeight() - fm.getHeight()) / 2 + fm.getAscent());
                 g2.dispose();
             }
         };
-        avatar.setPreferredSize(new Dimension(40, 40));
-        userPanel.add(avatar, BorderLayout.WEST);
+        avatar.setPreferredSize(new Dimension(38, 38));
+        userInfo.add(avatar, BorderLayout.WEST);
 
-        lblErabIzenaSidebar = new JLabel("<html><b style='font-size: 13px; color: #f8fafc;'>Administratzailea</b><br><span style='color: #94a3b8; font-size: 11px;'>Konektatuta \u25BC</span></html>");
-        userPanel.add(lblErabIzenaSidebar, BorderLayout.CENTER);
+        lblErabIzenaSidebar = new JLabel(formatSidebarUserHtml(I18n.t("role.title.admin"), ""));
+        userInfo.add(lblErabIzenaSidebar, BorderLayout.CENTER);
+        userFooter.add(userInfo, BorderLayout.CENTER);
 
-        JPopupMenu popupMenu = new JPopupMenu();
-        popupMenu.setBackground(Color.WHITE);
-        popupMenu.setBorder(BorderFactory.createLineBorder(UiTema.BORDER_LIGHT));
+        JPanel footerButtons = new JPanel(new GridLayout(1, 2, 8, 0));
+        footerButtons.setOpaque(false);
 
-        JMenuItem itemIrten = new JMenuItem("Saioa Itxi");
-        itemIrten.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        itemIrten.setBackground(Color.WHITE);
-        itemIrten.setForeground(UiTema.DANGER);
-        itemIrten.setBorder(new EmptyBorder(10, 25, 10, 25));
-        itemIrten.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        itemIrten.addActionListener(e -> {
+        btnProfila = new JButton(I18n.t("profile.btn"), UiTema.sortuIkonoa(UiTema.Ikonoa.PROFILA, 13, new Color(224, 242, 254)));
+        UiTema.estiloaEmanBotoiari(btnProfila, new Color(30, 58, 95), new Color(224, 242, 254));
+        btnProfila.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        btnProfila.setMargin(new Insets(2, 6, 2, 6));
+        btnProfila.setIconTextGap(5);
+        btnProfila.setPreferredSize(new Dimension(0, 34));
+        btnProfila.setToolTipText(I18n.t("profile.tooltip"));
+
+        JButton btnSaioaItxiIkusgai = new JButton(I18n.t("app.logout"), UiTema.sortuIkonoa(UiTema.Ikonoa.IRTEN, 13, new Color(252, 165, 165)));
+        UiTema.estiloaEmanBotoiari(btnSaioaItxiIkusgai, new Color(51, 65, 85), new Color(254, 226, 226));
+        btnSaioaItxiIkusgai.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        btnSaioaItxiIkusgai.setMargin(new Insets(2, 6, 2, 6));
+        btnSaioaItxiIkusgai.setIconTextGap(5);
+        btnSaioaItxiIkusgai.setPreferredSize(new Dimension(0, 34));
+        btnSaioaItxiIkusgai.addActionListener(e -> {
             if (btnIrten != null) {
                 btnIrten.doClick();
             }
         });
-        popupMenu.add(itemIrten);
 
-        userPanel.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                popupMenu.show(userPanel, 15, -popupMenu.getPreferredSize().height);
-            }
+        footerButtons.add(btnProfila);
+        footerButtons.add(btnSaioaItxiIkusgai);
+        userFooter.add(footerButtons, BorderLayout.SOUTH);
 
-            @Override
-            public void mouseEntered(MouseEvent e) {
-                userPanel.setBackground(SIDEBAR_HOVER);
-            }
-
-            @Override
-            public void mouseExited(MouseEvent e) {
-                userPanel.setBackground(SIDEBAR_KOLOREA);
-            }
-        });
-
-        sidebar.add(userPanel);
+        sidebar.add(userFooter);
         return sidebar;
     }
 
-    private void gehituKategoriaMenuari(JPanel sidebar, String testua) {
+    private JLabel gehituKategoriaMenuari(JPanel sidebar, String testua) {
         JLabel label = new JLabel(testua);
         label.setFont(new Font("Segoe UI", Font.BOLD, 11));
-        label.setForeground(new Color(148, 163, 184));
-        label.setBorder(new EmptyBorder(5, 25, 5, 20));
+        label.setForeground(UiTema.SLATE_MUTED);
+        label.setBorder(new EmptyBorder(4, 22, 4, 20));
 
         JPanel p = new JPanel(new BorderLayout());
-        p.setBackground(SIDEBAR_KOLOREA);
-        p.setMaximumSize(new Dimension(270, 25));
+        p.setBackground(UiTema.sidebarBg());
+        p.setMaximumSize(new Dimension(270, 24));
         p.setAlignmentX(Component.LEFT_ALIGNMENT);
         p.add(label, BorderLayout.WEST);
         sidebar.add(p);
+        return label;
     }
 
-    private JButton sortuSidebarBotoia(String testua) {
-        JButton btn = new JButton(testua) {
+    private JButton sortuSidebarBotoia(String testua, UiTema.Ikonoa ikonoa) {
+        Icon iconNormal = UiTema.sortuIkonoa(ikonoa, 16, UiTema.SLATE_MUTED);
+        Icon iconAktibo = UiTema.sortuIkonoa(ikonoa, 16, UiTema.SKY_BRIGHT);
+        Color sidebarBg = UiTema.sidebarBg();
+        Color sidebarHover = UiTema.sidebarHover();
+
+        JButton btn = new JButton(testua, iconNormal) {
             @Override
             protected void paintComponent(Graphics g) {
                 boolean active = Boolean.TRUE.equals(getClientProperty("active"));
-                g.setColor((getModel().isRollover() || active) ? SIDEBAR_HOVER : SIDEBAR_KOLOREA);
+                boolean hover = getModel().isRollover();
+                g.setColor(active ? UiTema.SIDEBAR_ACTIVE : (hover ? sidebarHover : sidebarBg));
                 g.fillRect(0, 0, getWidth(), getHeight());
 
-                if (getModel().isRollover() || active) {
-                    g.setColor(KOLORE_AZPIMARRATUA);
+                if (active || hover) {
+                    g.setColor(UiTema.SKY_BRIGHT);
                     g.fillRect(0, 0, 4, getHeight());
                 }
 
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor((getModel().isRollover() || active) ? KOLORE_AZPIMARRATUA : new Color(100, 116, 139));
-                g2.fillOval(22, getHeight() / 2 - 4, 8, 8);
-                g2.dispose();
-
+                setIcon((active || hover) ? iconAktibo : iconNormal);
+                setForeground(active ? Color.WHITE : new Color(226, 232, 240));
+                setFont(new Font("Segoe UI", active ? Font.BOLD : Font.PLAIN, 14));
                 super.paintComponent(g);
             }
         };
         btn.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        btn.setForeground(KOLORE_TESTUA_SIDEBAR);
-        btn.setBackground(SIDEBAR_KOLOREA);
+        btn.setForeground(new Color(226, 232, 240));
+        btn.setBackground(sidebarBg);
         btn.setHorizontalAlignment(SwingConstants.LEFT);
-        btn.setBorder(new EmptyBorder(12, 45, 12, 20));
+        btn.setIconTextGap(12);
+        btn.setBorder(new EmptyBorder(10, 22, 10, 16));
         btn.setFocusPainted(false);
         btn.setContentAreaFilled(false);
         btn.setOpaque(false);
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btn.setMaximumSize(new Dimension(270, 44));
+        btn.setMaximumSize(new Dimension(270, 42));
         btn.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         return btn;
     }
 
     private JPanel sortuGoiburua() {
-        JPanel p = new JPanel(new BorderLayout());
-        p.setBackground(Color.WHITE);
+        JPanel p = new JPanel(new BorderLayout(16, 0));
+        p.setBackground(UiTema.bgHeader());
         p.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, UiTema.BORDER_LIGHT),
-                new EmptyBorder(18, 30, 18, 30)
+                BorderFactory.createMatteBorder(0, 0, 1, 0, UiTema.borderLight()),
+                new EmptyBorder(14, 28, 14, 28)
         ));
 
-        dashboardTitle = new JLabel("Bermeoko Udala - Administrazio Arloa");
-        dashboardTitle.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        dashboardTitle.setForeground(UiTema.TEXT_DARK);
-        p.add(dashboardTitle, BorderLayout.WEST);
+        JPanel left = new JPanel();
+        left.setLayout(new BoxLayout(left, BoxLayout.Y_AXIS));
+        left.setOpaque(false);
 
+        dashboardTitle = new JLabel(I18n.t("admin.header.admin"));
+        dashboardTitle.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        dashboardTitle.setForeground(UiTema.textPrimary());
+
+        lblAzpitituluGoiburua = new JLabel(I18n.t("admin.breadcrumb.home.admin"));
+        lblAzpitituluGoiburua.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lblAzpitituluGoiburua.setForeground(UiTema.textMuted());
+
+        left.add(dashboardTitle);
+        left.add(Box.createRigidArea(new Dimension(0, 2)));
+        left.add(lblAzpitituluGoiburua);
+        p.add(left, BorderLayout.WEST);
+
+        JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        right.setOpaque(false);
+
+        lblKargatzen = UiTema.sortuTxapaEtiketa(I18n.t("app.loading"), UiTema.skySoft(), UiTema.skyText());
+        lblKargatzen.setVisible(false);
+        right.add(lblKargatzen);
+
+        lblEgoeraMezua = UiTema.sortuTxapaEtiketa("", UiTema.emeraldSoft(), UiTema.emeraldText());
+        lblEgoeraMezua.setVisible(false);
+        right.add(lblEgoeraMezua);
+
+        JLabel lblDataChip = UiTema.sortuTxapaEtiketa(LocalDate.now().toString(), UiTema.surfaceMuted(), UiTema.textMuted());
+        lblDataChip.setIcon(UiTema.sortuIkonoa(UiTema.Ikonoa.EGUTEGIA, 13, UiTema.textMuted()));
+        lblDataChip.setIconTextGap(6);
+        right.add(lblDataChip);
+
+        btnHizkuntza = UiTema.sortuHizkuntzaBotoia();
+        right.add(btnHizkuntza);
+
+        btnGaia = UiTema.sortuGaiaBotoia();
+        right.add(btnGaia);
+
+        btnEguneratuDashboard = new JButton(I18n.t("app.refresh"), UiTema.sortuIkonoa(UiTema.Ikonoa.EGUNERATU, 14, UiTema.textPrimary()));
+        UiTema.estiloaEmanBotoiSekundarioari(btnEguneratuDashboard);
+        btnEguneratuDashboard.setPreferredSize(new Dimension(118, 34));
+        btnEguneratuDashboard.setToolTipText(I18n.t("app.refresh.tooltip"));
+        right.add(btnEguneratuDashboard);
+
+        btnGoiburukoEkintza = new JButton(I18n.t("admin.cta.new.article"), UiTema.sortuIkonoa(UiTema.Ikonoa.GEHITU, 14, Color.WHITE));
+        UiTema.estiloaEmanBotoiari(btnGoiburukoEkintza, UiTema.primaryActionBg(), Color.WHITE);
+        btnGoiburukoEkintza.setPreferredSize(new Dimension(156, 34));
+        btnGoiburukoEkintza.setToolTipText(I18n.t("admin.cta.new.article.tooltip"));
+        right.add(btnGoiburukoEkintza);
+
+        p.add(right, BorderLayout.EAST);
         return p;
     }
 
     private JPanel sortuDashboardPanela() {
         JPanel dashboard = new JPanel(new BorderLayout());
-        dashboard.setBackground(KOLORE_ATZEKOA);
+        dashboard.setBackground(UiTema.bgApp());
 
         JPanel centerContent = new JPanel();
         centerContent.setLayout(new BoxLayout(centerContent, BoxLayout.Y_AXIS));
-        centerContent.setBackground(KOLORE_ATZEKOA);
-        centerContent.setBorder(new EmptyBorder(28, 45, 28, 45));
+        centerContent.setBackground(UiTema.bgApp());
+        centerContent.setBorder(new EmptyBorder(24, 36, 28, 36));
 
-        JLabel welcomeTitle = new JLabel("Ongi Etorri Kudeaketa Sistemara");
-        welcomeTitle.setFont(new Font("Segoe UI", Font.BOLD, 28));
-        welcomeTitle.setForeground(UiTema.SLATE_DARK);
-        welcomeTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JPanel welcomeRow = new JPanel(new BorderLayout());
+        welcomeRow.setOpaque(false);
+        welcomeRow.setMaximumSize(new Dimension(1200, 62));
+        welcomeRow.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel subtitle = new JLabel("Nabigatu ezkerreko menuko aukerak erabiliz zure ekintzak burutzeko.");
-        subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 15));
-        subtitle.setForeground(UiTema.TEXT_MUTED);
-        subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JPanel welcomeText = new JPanel();
+        welcomeText.setLayout(new BoxLayout(welcomeText, BoxLayout.Y_AXIS));
+        welcomeText.setOpaque(false);
+
+        lblOngiEtorri = new JLabel(I18n.t("admin.welcome.default"));
+        lblOngiEtorri.setFont(new Font("Segoe UI", Font.BOLD, 25));
+        lblOngiEtorri.setForeground(UiTema.textPrimary());
+
+        JLabel subtitle = new JLabel(I18n.t("admin.subtitle"));
+        subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        subtitle.setForeground(UiTema.textMuted());
+
+        welcomeText.add(lblOngiEtorri);
+        welcomeText.add(Box.createRigidArea(new Dimension(0, 4)));
+        welcomeText.add(subtitle);
+        welcomeRow.add(welcomeText, BorderLayout.WEST);
 
         // KPI TXARTELAK
-        JPanel kpiRow = new JPanel(new GridLayout(1, 4, 18, 0));
+        JPanel kpiRow = new JPanel(new GridLayout(1, 4, 16, 0));
         kpiRow.setOpaque(false);
-        kpiRow.setMaximumSize(new Dimension(1100, 96));
+        kpiRow.setMaximumSize(new Dimension(1200, 110));
         kpiRow.setAlignmentX(Component.CENTER_ALIGNMENT);
-        kpiRow.add(UiTema.sortuKpiTxartela("SALMENTAK GUZTIRA", "0.00 €", UiTema.NAVY, lblKpiSalmentakGuztira));
-        kpiRow.add(UiTema.sortuKpiTxartela("GAURKO SALMENTAK", "0.00 €", UiTema.EMERALD, lblKpiGaurkoSalmentak));
-        kpiRow.add(UiTema.sortuKpiTxartela("ARTIKULUAK KOP.", "0", UiTema.SKY, lblKpiArtikuluKopurua));
-        kpiRow.add(UiTema.sortuKpiTxartela("STOCK ABISUAK", "0", UiTema.AMBER, lblKpiStockAbisuak));
+        kpiRow.add(UiTema.sortuKpiTxartela(I18n.t("dash.kpi.sales.total"), "0.00 \u20AC", I18n.t("dash.kpi.sales.total.sub"),
+                UiTema.NAVY, UiTema.Ikonoa.SALMENTA, lblKpiSalmentakGuztira, null));
+        kpiRow.add(UiTema.sortuKpiTxartela(I18n.t("dash.kpi.sales.today"), "0.00 \u20AC", I18n.t("dash.kpi.sales.today.sub"),
+                UiTema.EMERALD, UiTema.Ikonoa.ONDO, lblKpiGaurkoSalmentak, null));
+        kpiRow.add(UiTema.sortuKpiTxartela(I18n.t("dash.kpi.articles"), "0", I18n.t("dash.kpi.articles.sub"),
+                UiTema.SKY, UiTema.Ikonoa.BILATU, lblKpiArtikuluKopurua, () -> {
+                    if (onKpiArtikuluakKlik != null) onKpiArtikuluakKlik.run();
+                }));
+        kpiRow.add(UiTema.sortuKpiTxartela(I18n.t("dash.kpi.alerts"), "0", I18n.t("dash.kpi.alerts.sub"),
+                UiTema.AMBER, UiTema.Ikonoa.KONTUZ, lblKpiStockAbisuak, () -> {
+                    if (onKpiStockAbisuakKlik != null) onKpiStockAbisuakKlik.run();
+                }));
 
-        // PRODUKTU SALDUENAK PANELA
-        JPanel panelSalduenak = new JPanel(new BorderLayout());
-        panelSalduenak.setBackground(Color.WHITE);
-        panelSalduenak.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(UiTema.BORDER_LIGHT),
-                new EmptyBorder(18, 22, 18, 22)
-        ));
-        panelSalduenak.setMaximumSize(new Dimension(1100, 230));
-        panelSalduenak.setAlignmentX(Component.CENTER_ALIGNMENT);
+        // EKINTZA AZKARRAK
+        UiTema.TxartelPanela quickActionsCard = new UiTema.TxartelPanela(new BorderLayout(0, 10), 12);
+        quickActionsCard.setBorder(new EmptyBorder(14, 18, 16, 18));
+        quickActionsCard.setMaximumSize(new Dimension(1200, 96));
+        quickActionsCard.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel lblEkintzak = new JLabel(I18n.t("dash.quick.title"));
+        lblEkintzak.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblEkintzak.setForeground(UiTema.textMuted());
+        quickActionsCard.add(lblEkintzak, BorderLayout.NORTH);
+
+        JPanel quickGrid = new JPanel(new GridLayout(1, 4, 12, 0));
+        quickGrid.setOpaque(false);
+
+        JButton qaArtikuluBerria = new JButton(I18n.t("dash.quick.new.article"), UiTema.sortuIkonoa(UiTema.Ikonoa.GEHITU, 15, Color.WHITE));
+        UiTema.estiloaEmanBotoiari(qaArtikuluBerria, UiTema.primaryActionBg(), Color.WHITE);
+        qaArtikuluBerria.setPreferredSize(new Dimension(0, 40));
+        qaArtikuluBerria.addActionListener(e -> btnArtikuluBerria.doClick());
+
+        JButton qaMugimenduBerria = new JButton(I18n.t("dash.quick.new.movement"), UiTema.sortuIkonoa(UiTema.Ikonoa.MUGIMENDU_BERRIA, 15, Color.WHITE));
+        UiTema.estiloaEmanBotoiari(qaMugimenduBerria, UiTema.SKY, Color.WHITE);
+        qaMugimenduBerria.setPreferredSize(new Dimension(0, 40));
+        qaMugimenduBerria.addActionListener(e -> btnMugimenduBerria.doClick());
+
+        JButton qaBilatu = new JButton(I18n.t("dash.quick.search"), UiTema.sortuIkonoa(UiTema.Ikonoa.BILATU, 15, Color.WHITE));
+        UiTema.estiloaEmanBotoiari(qaBilatu, UiTema.EMERALD_DARK, Color.WHITE);
+        qaBilatu.setPreferredSize(new Dimension(0, 40));
+        qaBilatu.addActionListener(e -> btnArtikuluaBilatu.doClick());
+
+        JButton qaTxostenak = new JButton(I18n.t("dash.quick.reports"), UiTema.sortuIkonoa(UiTema.Ikonoa.TXOSTENAK, 15, Color.WHITE));
+        UiTema.estiloaEmanBotoiari(qaTxostenak, UiTema.BTN_SECONDARY, Color.WHITE);
+        qaTxostenak.setPreferredSize(new Dimension(0, 40));
+        qaTxostenak.addActionListener(e -> btnInprimatu.doClick());
+
+        quickGrid.add(qaArtikuluBerria);
+        quickGrid.add(qaMugimenduBerria);
+        quickGrid.add(qaBilatu);
+        quickGrid.add(qaTxostenak);
+        quickActionsCard.add(quickGrid, BorderLayout.CENTER);
+
+        // SALMENTEN BILAKAERA GRAFIKOA (#20A)
+        grafikoPanela = new SalmentaGrafikoPanela();
+
+        // BEHEKO BI ZUTABEAK: PRODUKTU SALDUENAK + STOCK ABISUAK
+        JPanel bottomGrid = new JPanel(new GridLayout(1, 2, 20, 0));
+        bottomGrid.setOpaque(false);
+        bottomGrid.setMaximumSize(new Dimension(1200, 340));
+        bottomGrid.setPreferredSize(new Dimension(1000, 290));
+        bottomGrid.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        UiTema.TxartelPanela panelSalduenak = new UiTema.TxartelPanela(new BorderLayout(0, 12), 12);
+        panelSalduenak.setBorder(new EmptyBorder(18, 20, 18, 20));
 
         JPanel salduenakHeader = new JPanel(new BorderLayout());
         salduenakHeader.setOpaque(false);
 
-        JLabel lblSalduenak = new JLabel("Produktu Salduenak");
+        JLabel lblSalduenak = new JLabel(I18n.t("dash.top.title"));
         lblSalduenak.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        lblSalduenak.setForeground(UiTema.TEXT_DARK);
+        lblSalduenak.setForeground(UiTema.textPrimary());
         salduenakHeader.add(lblSalduenak, BorderLayout.WEST);
 
-        cbDenboraEpea = new JComboBox<>(new String[]{"Azken hilabetea", "Azken 6 hilabeteak", "Azken urtea"});
-        cbDenboraEpea.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        cbDenboraEpea.setBackground(Color.WHITE);
+        cbDenboraEpea = new JComboBox<>(new String[]{
+                I18n.t("dash.top.1m"),
+                I18n.t("dash.top.6m"),
+                I18n.t("dash.top.12m")
+        });
+        UiTema.estiloaEmanComboari(cbDenboraEpea);
+        cbDenboraEpea.setPreferredSize(new Dimension(170, 32));
         salduenakHeader.add(cbDenboraEpea, BorderLayout.EAST);
 
         panelSalduenak.add(salduenakHeader, BorderLayout.NORTH);
 
         salduenakEredua = new DefaultListModel<>();
         JList<String> listSalduenak = new JList<>(salduenakEredua);
-        listSalduenak.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        listSalduenak.setForeground(UiTema.SLATE_DARK);
-        listSalduenak.setSelectionBackground(Color.WHITE);
-        listSalduenak.setSelectionForeground(UiTema.SLATE_DARK);
-        listSalduenak.setFixedCellHeight(28);
+        listSalduenak.setFixedCellHeight(38);
+        listSalduenak.setBackground(UiTema.bgCard());
+        listSalduenak.setCellRenderer(UiTema.sortuSalduenakRenderer());
 
         JScrollPane scrollSalduenak = new JScrollPane(listSalduenak);
-        scrollSalduenak.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
-        scrollSalduenak.getViewport().setBackground(Color.WHITE);
+        scrollSalduenak.setBorder(BorderFactory.createEmptyBorder());
+        scrollSalduenak.getViewport().setBackground(UiTema.bgCard());
         panelSalduenak.add(scrollSalduenak, BorderLayout.CENTER);
 
-        // MEZUAK ETA ABISUAK PANELA
-        panelAbisuak = new JPanel();
-        panelAbisuak.setLayout(new BoxLayout(panelAbisuak, BoxLayout.Y_AXIS));
-        panelAbisuak.setBackground(KOLORE_ATZEKOA);
-        panelAbisuak.setAlignmentX(Component.CENTER_ALIGNMENT);
-        panelAbisuak.setMaximumSize(new Dimension(1100, 260));
+        panelAbisuak = new JPanel(new BorderLayout());
+        panelAbisuak.setOpaque(false);
 
-        centerContent.add(welcomeTitle);
-        centerContent.add(Box.createRigidArea(new Dimension(0, 6)));
-        centerContent.add(subtitle);
-        centerContent.add(Box.createRigidArea(new Dimension(0, 24)));
+        bottomGrid.add(panelSalduenak);
+        bottomGrid.add(panelAbisuak);
+
+        centerContent.add(welcomeRow);
+        centerContent.add(Box.createRigidArea(new Dimension(0, 16)));
         centerContent.add(kpiRow);
-        centerContent.add(Box.createRigidArea(new Dimension(0, 22)));
-        centerContent.add(panelSalduenak);
-        centerContent.add(Box.createRigidArea(new Dimension(0, 22)));
-        centerContent.add(panelAbisuak);
+        centerContent.add(Box.createRigidArea(new Dimension(0, 16)));
+        centerContent.add(quickActionsCard);
+        centerContent.add(Box.createRigidArea(new Dimension(0, 16)));
+        centerContent.add(grafikoPanela);
+        centerContent.add(Box.createRigidArea(new Dimension(0, 16)));
+        centerContent.add(bottomGrid);
 
         JScrollPane mainScroll = new JScrollPane(centerContent);
         mainScroll.setBorder(null);
@@ -354,32 +492,147 @@ public class AdminIkuspegia extends JFrame {
         return dashboard;
     }
 
+    private void konfiguratuLasterbideak() {
+        JRootPane root = getRootPane();
+        InputMap im = root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        ActionMap am = root.getActionMap();
+
+        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0), "hasiera");
+        am.put("hasiera", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (btnHasiera != null) btnHasiera.doClick();
+            }
+        });
+
+        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_F2, 0), "artikuluBerria");
+        am.put("artikuluBerria", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (btnArtikuluBerria != null) btnArtikuluBerria.doClick();
+            }
+        });
+
+        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_F3, 0), "bilatu");
+        am.put("bilatu", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (btnArtikuluaBilatu != null) btnArtikuluaBilatu.doClick();
+            }
+        });
+
+        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_F5, 0), "eguneratu");
+        am.put("eguneratu", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (btnEguneratuDashboard != null) btnEguneratuDashboard.doClick();
+            }
+        });
+    }
+
+    /**
+     * Saioa hasita duen erabiltzailea ezartzen du eta rolaren arabera baimenak mugatzen ditu.
+     */
     public void ezarriErabiltzailea(Erabiltzailea erab) {
+        this.unekoErabiltzailea = erab;
+        boolean isAdmin = erab == null || erab.isAdministraria();
+        ezarriBaimenak(isAdmin);
+
         if (erab != null && erab.getIzena() != null && !erab.getIzena().trim().isEmpty()) {
             String izenOsoa = erab.getIzena() + (erab.getAbizena() != null ? " " + erab.getAbizena() : "");
             avatarHizkia = erab.getIzena().trim().substring(0, 1).toUpperCase(Locale.ROOT);
-            lblErabIzenaSidebar.setText("<html><b style='font-size: 13px; color: #f8fafc;'>"
-                    + izenOsoa + "</b><br><span style='color: #94a3b8; font-size: 11px;'>Administratzailea \u25BC</span></html>");
+            String rolEtiketa = I18n.t(isAdmin ? "role.title.admin" : "role.title.manager");
+            lblErabIzenaSidebar.setText(formatSidebarUserHtml(izenOsoa, rolEtiketa));
+            if (lblOngiEtorri != null) {
+                lblOngiEtorri.setText(I18n.tf("admin.welcome.user", erab.getIzena().trim()));
+            }
             repaint();
         }
     }
 
+    /**
+     * Administraria eta Kudeatzailea rolen arteko baimen-bereizketa (#11) aplikatzen du.
+     */
+    public void ezarriBaimenak(boolean administrariaDa) {
+        this.administrariaDa = administrariaDa;
+        setTitle(I18n.t(administrariaDa ? "admin.window.title" : "manager.window.title"));
+        if (btnErabiltzaileak != null) {
+            btnErabiltzaileak.setVisible(administrariaDa);
+        }
+        if (lblAdminKategoria != null) {
+            lblAdminKategoria.setText(I18n.t(administrariaDa ? "admin.menu.cat.admin" : "admin.menu.cat.reports"));
+        }
+        if (lblErabIzenaSidebar != null && unekoErabiltzailea != null) {
+            String izenOsoa = unekoErabiltzailea.getIzena()
+                    + (unekoErabiltzailea.getAbizena() != null ? " " + unekoErabiltzailea.getAbizena() : "");
+            lblErabIzenaSidebar.setText(formatSidebarUserHtml(
+                    izenOsoa,
+                    I18n.t(administrariaDa ? "role.title.admin" : "role.title.manager")
+            ));
+        }
+        eguneratuGoiburukoTestua(unekoPanela);
+    }
+
+    private String formatSidebarUserHtml(String izena, String rola) {
+        return "<html><b style='font-size: 13px; color: #f8fafc;'>" + izena
+                + "</b><br><span style='color: #94a3b8; font-size: 11px;'>" + rola + "</span></html>";
+    }
+
+    public boolean isErabiltzaileKudeaketaBaimenduta() {
+        return administrariaDa;
+    }
+
+    public void ezarriKonexioEgoera(boolean konektatuta) {
+        if (panelOfflineAbisua != null) {
+            panelOfflineAbisua.setVisible(!konektatuta);
+            panelOfflineAbisua.revalidate();
+            panelOfflineAbisua.repaint();
+        }
+    }
+
+    public void ezarriKargatzen(boolean kargatzen) {
+        if (lblKargatzen != null) {
+            lblKargatzen.setVisible(kargatzen);
+        }
+        if (btnEguneratuDashboard != null) {
+            btnEguneratuDashboard.setEnabled(!kargatzen);
+        }
+    }
+
+    public void erakutsiEgoera(String mezua, boolean errorea) {
+        if (lblEgoeraMezua == null) return;
+        if (egoeraTimer != null && egoeraTimer.isRunning()) {
+            egoeraTimer.stop();
+        }
+        lblEgoeraMezua.setText(mezua);
+        lblEgoeraMezua.setBackground(errorea ? UiTema.dangerSoft() : UiTema.emeraldSoft());
+        lblEgoeraMezua.setForeground(errorea ? UiTema.dangerText() : UiTema.emeraldText());
+        lblEgoeraMezua.setIcon(UiTema.sortuIkonoa(errorea ? UiTema.Ikonoa.KONTUZ : UiTema.Ikonoa.ONDO, 13,
+                errorea ? UiTema.dangerText() : UiTema.emeraldText()));
+        lblEgoeraMezua.setIconTextGap(6);
+        lblEgoeraMezua.setVisible(true);
+
+        egoeraTimer = new Timer(4000, e -> lblEgoeraMezua.setVisible(false));
+        egoeraTimer.setRepeats(false);
+        egoeraTimer.start();
+    }
+
     public void eguneratuKpiak(double salmentakGuztira, double gaurkoSalmentak, int artikuluKopurua, int stockAbisuak) {
-        lblKpiSalmentakGuztira[0].setText(String.format(Locale.US, "%.2f €", salmentakGuztira));
-        lblKpiGaurkoSalmentak[0].setText(String.format(Locale.US, "%.2f €", gaurkoSalmentak));
+        lblKpiSalmentakGuztira[0].setText(String.format(Locale.US, "%.2f \u20AC", salmentakGuztira));
+        lblKpiGaurkoSalmentak[0].setText(String.format(Locale.US, "%.2f \u20AC", gaurkoSalmentak));
         lblKpiArtikuluKopurua[0].setText(String.valueOf(artikuluKopurua));
         lblKpiStockAbisuak[0].setText(String.valueOf(stockAbisuak));
-        lblKpiStockAbisuak[0].setForeground(stockAbisuak > 0 ? UiTema.DANGER : UiTema.EMERALD_DARK);
+        lblKpiStockAbisuak[0].setForeground(stockAbisuak > 0 ? UiTema.dangerText() : UiTema.emeraldText());
     }
 
     public void kargatuProduktuSalduenak(ArrayList<String> datuak) {
         salduenakEredua.clear();
         if (datuak != null && !datuak.isEmpty()) {
             for (int i = 0; i < datuak.size(); i++) {
-                salduenakEredua.addElement((i + 1) + ". " + datuak.get(i));
+                salduenakEredua.addElement("#" + (i + 1) + " " + datuak.get(i));
             }
         } else {
-            salduenakEredua.addElement("Ez dago salmentarik epe honetan.");
+            salduenakEredua.addElement(I18n.t("dash.top.empty"));
         }
     }
 
@@ -387,70 +640,110 @@ public class AdminIkuspegia extends JFrame {
         if (panelAbisuak == null) return;
         panelAbisuak.removeAll();
 
-        JPanel mainPanel = new JPanel(new BorderLayout());
-        mainPanel.setBackground(Color.WHITE);
-        mainPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(UiTema.BORDER_LIGHT),
-                new EmptyBorder(18, 22, 18, 22)
-        ));
+        UiTema.TxartelPanela mainPanel = new UiTema.TxartelPanela(new BorderLayout(0, 12), 12);
+        mainPanel.setBorder(new EmptyBorder(18, 20, 18, 20));
 
-        JLabel title = new JLabel("MEZUAK ETA ABISUAK");
+        JPanel header = new JPanel(new BorderLayout());
+        header.setOpaque(false);
+        JLabel title = new JLabel(I18n.t("dash.alerts.title.admin"));
         title.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        title.setForeground(UiTema.TEXT_DARK);
-        title.setBorder(new EmptyBorder(0, 0, 12, 0));
-        mainPanel.add(title, BorderLayout.NORTH);
+        title.setForeground(UiTema.textPrimary());
+        header.add(title, BorderLayout.WEST);
+
+        int kop = abisuak != null ? abisuak.size() : 0;
+        JLabel badgeKop = UiTema.sortuTxapaEtiketa(
+                kop == 0 ? I18n.t("dash.alerts.ok.badge") : I18n.tf("dash.alerts.count.badge", kop),
+                kop == 0 ? UiTema.emeraldSoft() : UiTema.amberSoft(),
+                kop == 0 ? UiTema.emeraldText() : UiTema.amberText()
+        );
+        header.add(badgeKop, BorderLayout.EAST);
+        mainPanel.add(header, BorderLayout.NORTH);
 
         JPanel listPanel = new JPanel();
         listPanel.setLayout(new BoxLayout(listPanel, BoxLayout.Y_AXIS));
-        listPanel.setBackground(Color.WHITE);
+        listPanel.setBackground(UiTema.bgCard());
 
         if (abisuak == null || abisuak.isEmpty()) {
-            JLabel lblOndo = new JLabel("\u2714 Dena ondo dago. Ez dago stock faltarik.");
+            JLabel lblOndo = new JLabel(I18n.t("dash.alerts.ok.admin"),
+                    UiTema.sortuIkonoa(UiTema.Ikonoa.ONDO, 16, UiTema.emeraldText()), SwingConstants.LEFT);
             lblOndo.setFont(new Font("Segoe UI", Font.BOLD, 14));
-            lblOndo.setForeground(UiTema.EMERALD_DARK);
+            lblOndo.setForeground(UiTema.emeraldText());
+            lblOndo.setIconTextGap(8);
+            lblOndo.setBorder(new EmptyBorder(12, 0, 0, 0));
             listPanel.add(lblOndo);
         } else {
             for (String abisu : abisuak) {
                 boolean hutsa = abisu.contains("Stock: 0 ");
-                JLabel l = new JLabel((hutsa ? "[AGORTUTA] " : "[STOCK BAXUA] ") + abisu);
-                l.setFont(new Font("Segoe UI", Font.BOLD, 13));
-                l.setForeground(hutsa ? UiTema.DANGER : new Color(180, 83, 9));
-                l.setBorder(new EmptyBorder(4, 0, 4, 0));
-                listPanel.add(l);
+                JPanel itemRow = new JPanel(new BorderLayout(10, 0));
+                itemRow.setBackground(UiTema.bgCard());
+                itemRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+                itemRow.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(0, 0, 1, 0, UiTema.borderLight()),
+                        new EmptyBorder(6, 0, 6, 0)
+                ));
+
+                JLabel badge = UiTema.sortuTxapaEtiketa(
+                        I18n.t(hutsa ? "dash.alerts.out" : "dash.alerts.low"),
+                        hutsa ? UiTema.dangerSoft() : UiTema.amberSoft(),
+                        hutsa ? UiTema.dangerText() : UiTema.amberText()
+                );
+                badge.setPreferredSize(new Dimension(82, 24));
+                itemRow.add(badge, BorderLayout.WEST);
+
+                JLabel l = new JLabel(abisu);
+                l.setFont(new Font("Segoe UI", Font.BOLD, 12));
+                l.setForeground(UiTema.textPrimary());
+                l.setToolTipText(abisu);
+                itemRow.add(l, BorderLayout.CENTER);
+
+                String idProduktua = ateraIdAbisutik(abisu);
+                if (!idProduktua.isEmpty()) {
+                    JButton btnBerritu = new JButton(I18n.t("dash.alerts.restock"));
+                    UiTema.estiloaEmanTxipBotoiari(btnBerritu);
+                    btnBerritu.setPreferredSize(new Dimension(92, 26));
+                    btnBerritu.setToolTipText(I18n.tf("dash.alerts.restock.tooltip", idProduktua));
+                    btnBerritu.addActionListener(e -> {
+                        if (onBerrituStockKlik != null) {
+                            onBerrituStockKlik.accept(idProduktua);
+                        }
+                    });
+                    itemRow.add(btnBerritu, BorderLayout.EAST);
+                }
+
+                listPanel.add(itemRow);
             }
         }
 
         JScrollPane scroll = new JScrollPane(listPanel);
         scroll.setBorder(null);
-        scroll.getViewport().setBackground(Color.WHITE);
+        scroll.getViewport().setBackground(UiTema.bgCard());
+        scroll.getVerticalScrollBar().setUnitIncrement(14);
         mainPanel.add(scroll, BorderLayout.CENTER);
 
-        panelAbisuak.add(mainPanel);
+        panelAbisuak.add(mainPanel, BorderLayout.CENTER);
         panelAbisuak.revalidate();
         panelAbisuak.repaint();
     }
 
+    private String ateraIdAbisutik(String abisu) {
+        if (abisu == null) return "";
+        int idx = abisu.indexOf(" - ");
+        return idx > 0 ? abisu.substring(0, idx).trim() : "";
+    }
+
     public void erakutsiPanela(String izena) {
+        this.unekoPanela = izena;
         cardLayout.show(panelEdukia, izena);
+        eguneratuGoiburukoTestua(izena);
 
-        if (dashboardTitle != null) {
-            if ("MENUA".equals(izena)) dashboardTitle.setText("Bermeoko Udala - Administrazio Arloa");
-            else if ("ARTIKULU_BERRIA".equals(izena)) dashboardTitle.setText("Kudeaketa: Artikulu Berria");
-            else if ("ALDAKETA".equals(izena)) dashboardTitle.setText("Kudeaketa: Artikuluen Aldaketa");
-            else if ("ARTIKULUA_BILATU".equals(izena)) dashboardTitle.setText("Kudeaketa: Artikuluen Bilaketa");
-            else if ("MUGIMENDUAK".equals(izena)) dashboardTitle.setText("Kudeaketa: Stock Mugimenduak");
-            else if ("MUGIMENDU_BERRIA".equals(izena)) dashboardTitle.setText("Kudeaketa: Stock Mugimendu Berria");
-            else if ("TXOSTENAK".equals(izena)) dashboardTitle.setText("Kudeaketa: Txostenak (PDF / Excel)");
-            else if ("ERABILTZAILEAK".equals(izena)) dashboardTitle.setText("Kudeaketa: Erabiltzaileak");
-            else dashboardTitle.setText("Kudeaketa: " + izena);
-        }
-
-        JButton[] buttons = {btnArtikuluBerria, btnAldaketa, btnArtikuluaBilatu, btnMugimenduakIkusi, btnMugimenduBerria, btnInprimatu, btnErabiltzaileak};
+        JButton[] buttons = {btnHasiera, btnArtikuluBerria, btnAldaketa, btnArtikuluaBilatu,
+                btnMugimenduakIkusi, btnMugimenduBerria, btnInprimatu, btnErabiltzaileak};
         for (JButton b : buttons) {
             if (b != null) b.putClientProperty("active", false);
         }
 
-        if ("ARTIKULU_BERRIA".equals(izena)) btnArtikuluBerria.putClientProperty("active", true);
+        if ("MENUA".equals(izena) && btnHasiera != null) btnHasiera.putClientProperty("active", true);
+        else if ("ARTIKULU_BERRIA".equals(izena)) btnArtikuluBerria.putClientProperty("active", true);
         else if ("ALDAKETA".equals(izena)) btnAldaketa.putClientProperty("active", true);
         else if ("ARTIKULUA_BILATU".equals(izena)) btnArtikuluaBilatu.putClientProperty("active", true);
         else if ("MUGIMENDUAK".equals(izena)) btnMugimenduakIkusi.putClientProperty("active", true);
@@ -463,12 +756,64 @@ public class AdminIkuspegia extends JFrame {
         }
     }
 
+    private void eguneratuGoiburukoTestua(String izena) {
+        if (dashboardTitle == null || lblAzpitituluGoiburua == null) return;
+        String rootName = I18n.t(administrariaDa ? "admin.breadcrumb.root.admin" : "admin.breadcrumb.root.manager");
+        String breadcrumb;
+        if ("MENUA".equals(izena) || izena == null) {
+            dashboardTitle.setText(I18n.t(administrariaDa ? "admin.header.admin" : "admin.header.manager"));
+            breadcrumb = I18n.t(administrariaDa ? "admin.breadcrumb.home.admin" : "admin.breadcrumb.home.manager");
+        } else if ("ARTIKULU_BERRIA".equals(izena)) {
+            dashboardTitle.setText(I18n.t("admin.menu.new.article"));
+            breadcrumb = I18n.t("admin.menu.cat.articles") + "  \u203A  " + I18n.t("admin.menu.new.article");
+        } else if ("ALDAKETA".equals(izena)) {
+            dashboardTitle.setText(I18n.t("admin.menu.edit.article"));
+            breadcrumb = I18n.t("admin.menu.cat.articles") + "  \u203A  " + I18n.t("admin.menu.edit.article");
+        } else if ("ARTIKULUA_BILATU".equals(izena)) {
+            dashboardTitle.setText(I18n.t("admin.menu.search.article"));
+            breadcrumb = I18n.t("admin.menu.cat.articles") + "  \u203A  " + I18n.t("admin.menu.search.article");
+        } else if ("MUGIMENDUAK".equals(izena)) {
+            dashboardTitle.setText(I18n.t("admin.menu.movements"));
+            breadcrumb = I18n.t("admin.menu.cat.stock") + "  \u203A  " + I18n.t("admin.menu.movements");
+        } else if ("MUGIMENDU_BERRIA".equals(izena)) {
+            dashboardTitle.setText(I18n.t("admin.menu.new.movement"));
+            breadcrumb = I18n.t("admin.menu.cat.stock") + "  \u203A  " + I18n.t("admin.menu.new.movement");
+        } else if ("TXOSTENAK".equals(izena)) {
+            dashboardTitle.setText(I18n.t("rep.title"));
+            breadcrumb = rootName + "  \u203A  " + I18n.t("admin.menu.reports");
+        } else if ("ERABILTZAILEAK".equals(izena)) {
+            dashboardTitle.setText(I18n.t("users.title"));
+            breadcrumb = rootName + "  \u203A  " + I18n.t("admin.menu.users");
+        } else {
+            dashboardTitle.setText(izena);
+            breadcrumb = rootName + "  \u203A  " + izena;
+        }
+        lblAzpitituluGoiburua.setText(breadcrumb);
+    }
+
     public void gehituPanela(JPanel panela, String izena) {
         panelEdukia.add(panela, izena);
     }
 
+    public void setOnBerrituStockKlik(Consumer<String> onBerrituStockKlik) {
+        this.onBerrituStockKlik = onBerrituStockKlik;
+    }
+
+    public void setOnKpiArtikuluakKlik(Runnable onKpiArtikuluakKlik) {
+        this.onKpiArtikuluakKlik = onKpiArtikuluakKlik;
+    }
+
+    public void setOnKpiStockAbisuakKlik(Runnable onKpiStockAbisuakKlik) {
+        this.onKpiStockAbisuakKlik = onKpiStockAbisuakKlik;
+    }
+
+    public String getUnekoPanela() { return unekoPanela; }
+    public SalmentaGrafikoPanela getGrafikoPanela() { return grafikoPanela; }
     public JLabel getLblLogo() { return lblLogo; }
     public JComboBox<String> getCbDenboraEpea() { return cbDenboraEpea; }
+    public JButton getBtnHasiera() { return btnHasiera; }
+    public JButton getBtnEguneratu() { return btnEguneratuDashboard; }
+    public JButton getBtnGoiburukoEkintza() { return btnGoiburukoEkintza; }
     public JButton getBtnArtikuluBerria() { return btnArtikuluBerria; }
     public JButton getBtnAldaketa() { return btnAldaketa; }
     public JButton getBtnMugimenduakIkusi() { return btnMugimenduakIkusi; }
@@ -477,4 +822,7 @@ public class AdminIkuspegia extends JFrame {
     public JButton getBtnInprimatu() { return btnInprimatu; }
     public JButton getBtnErabiltzaileak() { return btnErabiltzaileak; }
     public JButton getBtnIrten() { return btnIrten; }
+    public JButton getBtnGaia() { return btnGaia; }
+    public JButton getBtnHizkuntza() { return btnHizkuntza; }
+    public JButton getBtnProfila() { return btnProfila; }
 }

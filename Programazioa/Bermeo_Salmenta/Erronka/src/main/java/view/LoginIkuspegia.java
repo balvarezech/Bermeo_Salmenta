@@ -1,10 +1,12 @@
 package view;
 
 import dao.Konexioa;
+import util.I18n;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import javax.swing.border.LineBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import java.awt.*;
 import java.util.Properties;
 
@@ -14,131 +16,183 @@ public class LoginIkuspegia extends JFrame {
     private JPasswordField testuPasahitza;
     private JButton botoiaSartu;
     private JButton botoiaKonfig;
+    private JButton btnGaia;
+    private JButton btnHizkuntza;
     private JLabel etiketaLogoa;
     private JLabel lblDbEgoera;
-
-    private final Color KOLORE_NAGUSIA = UiTema.NAVY;
-    private final Color KOLORE_ZURIA = Color.WHITE;
-    private final Color KOLORE_TESTUA = UiTema.TEXT_DARK;
+    private JLabel lblErrorea;
 
     public LoginIkuspegia() {
         osagaiakHasieratu();
     }
 
     private void osagaiakHasieratu() {
-        setTitle("Bermeoko Udala - Kudeaketa Sistema");
-        setSize(460, 620);
+        setTitle(I18n.t("login.window.title"));
+        setSize(520, 690);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setResizable(false);
 
-        JPanel panelEdukia = new JPanel(new BorderLayout());
-        panelEdukia.setBackground(KOLORE_ZURIA);
-        panelEdukia.setBorder(new EmptyBorder(30, 40, 20, 40));
+        JPanel rootBg = new JPanel(new BorderLayout());
+        rootBg.setBackground(UiTema.bgApp());
+        rootBg.setBorder(new EmptyBorder(20, 24, 20, 24));
+
+        UiTema.TxartelPanela card = new UiTema.TxartelPanela(new BorderLayout(), 16);
+        card.setBackground(UiTema.bgCard());
+        card.setBorder(new EmptyBorder(18, 34, 22, 34));
+
+        // Goiko tresna-barra txikia: Hizkuntza + Gaia
+        JPanel topToolbar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        topToolbar.setOpaque(false);
+        topToolbar.setBorder(new EmptyBorder(0, 0, 8, 0));
+        btnHizkuntza = UiTema.sortuHizkuntzaBotoia();
+        btnGaia = UiTema.sortuGaiaBotoia();
+        topToolbar.add(btnHizkuntza);
+        topToolbar.add(btnGaia);
+        card.add(topToolbar, BorderLayout.NORTH);
 
         JPanel panelFormularioa = new JPanel(new GridBagLayout());
-        panelFormularioa.setBackground(KOLORE_ZURIA);
+        panelFormularioa.setOpaque(false);
 
-        ImageIcon logo = UiTema.kargatuLogoa(280, 110);
+        ImageIcon logo = UiTema.kargatuLogoa(240, 92);
         if (logo != null) {
             etiketaLogoa = new JLabel(logo);
         } else {
-            etiketaLogoa = new JLabel("BERMEOKO UDALA", SwingConstants.CENTER);
-            etiketaLogoa.setFont(new Font("Segoe UI", Font.BOLD, 28));
-            etiketaLogoa.setForeground(KOLORE_NAGUSIA);
+            etiketaLogoa = new JLabel(I18n.t("login.logo.fallback"), SwingConstants.CENTER);
+            etiketaLogoa.setFont(new Font("Segoe UI", Font.BOLD, 24));
+            etiketaLogoa.setForeground(UiTema.textHeading());
         }
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.gridwidth = 2;
-        gbc.insets = new Insets(0, 0, 12, 0);
+        gbc.insets = new Insets(0, 0, 10, 0);
         gbc.fill = GridBagConstraints.CENTER;
-        panelFormularioa.add(etiketaLogoa, gbc);
+        panelFormularioa.add(UiTema.bilduLogoa(etiketaLogoa), gbc);
 
         gbc.gridy = 1;
-        gbc.insets = new Insets(0, 0, 28, 0);
-        JLabel lblAzpititulu = new JLabel("Salmenta eta Stock Kudeaketa");
+        gbc.insets = new Insets(0, 0, 20, 0);
+        JLabel lblAzpititulu = new JLabel(I18n.t("app.subtitle"));
         lblAzpititulu.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        lblAzpititulu.setForeground(UiTema.TEXT_MUTED);
+        lblAzpititulu.setForeground(UiTema.textMuted());
         panelFormularioa.add(lblAzpititulu, gbc);
 
-        gbc.insets = new Insets(0, 0, 6, 0);
+        // Errore mezua lerroan bertan (inline)
         gbc.gridy = 2;
+        gbc.insets = new Insets(0, 0, 14, 0);
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.weightx = 1.0;
-        JLabel lbUser = new JLabel("Erabiltzaile izena");
+        lblErrorea = new JLabel("", UiTema.sortuIkonoa(UiTema.Ikonoa.KONTUZ, 16, UiTema.dangerText()), SwingConstants.LEFT);
+        lblErrorea.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblErrorea.setForeground(UiTema.dangerText());
+        lblErrorea.setBackground(UiTema.dangerSoft());
+        lblErrorea.setOpaque(true);
+        lblErrorea.setIconTextGap(8);
+        lblErrorea.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(UiTema.dangerText(), 1),
+                new EmptyBorder(9, 12, 9, 12)
+        ));
+        lblErrorea.setVisible(false);
+        panelFormularioa.add(lblErrorea, gbc);
+
+        gbc.insets = new Insets(0, 0, 6, 0);
+        gbc.gridy = 3;
+        JLabel lbUser = new JLabel(I18n.t("login.user.label"));
         lbUser.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lbUser.setForeground(KOLORE_TESTUA);
+        lbUser.setForeground(UiTema.textPrimary());
         panelFormularioa.add(lbUser, gbc);
 
-        gbc.gridy = 3;
-        gbc.insets = new Insets(0, 0, 18, 0);
+        gbc.gridy = 4;
+        gbc.insets = new Insets(0, 0, 16, 0);
         testuErabiltzailea = new JTextField();
-        testuErabiltzailea.setPreferredSize(new Dimension(0, 42));
+        UiTema.estiloaEmanTestuEremuari(testuErabiltzailea, I18n.t("login.user.placeholder"), true);
         testuErabiltzailea.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        testuErabiltzailea.setBorder(BorderFactory.createCompoundBorder(
-                new LineBorder(new Color(203, 213, 225), 1),
-                BorderFactory.createEmptyBorder(5, 12, 5, 12)
-        ));
+        testuErabiltzailea.setPreferredSize(new Dimension(0, 42));
+        testuErabiltzailea.setMinimumSize(new Dimension(0, 42));
         panelFormularioa.add(testuErabiltzailea, gbc);
 
-        gbc.gridy = 4;
+        gbc.gridy = 5;
         gbc.insets = new Insets(0, 0, 6, 0);
-        JLabel lbPass = new JLabel("Pasahitza");
+        JLabel lbPass = new JLabel(I18n.t("login.pass.label"));
         lbPass.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lbPass.setForeground(KOLORE_TESTUA);
+        lbPass.setForeground(UiTema.textPrimary());
         panelFormularioa.add(lbPass, gbc);
 
-        gbc.gridy = 5;
-        gbc.insets = new Insets(0, 0, 26, 0);
+        gbc.gridy = 6;
+        gbc.insets = new Insets(0, 0, 22, 0);
         testuPasahitza = new JPasswordField();
-        testuPasahitza.setPreferredSize(new Dimension(0, 42));
+        UiTema.estiloaEmanPasahitzari(testuPasahitza, I18n.t("login.pass.placeholder"));
         testuPasahitza.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        testuPasahitza.setBorder(BorderFactory.createCompoundBorder(
-                new LineBorder(new Color(203, 213, 225), 1),
-                BorderFactory.createEmptyBorder(5, 12, 5, 12)
-        ));
+        testuPasahitza.setPreferredSize(new Dimension(0, 42));
+        testuPasahitza.setMinimumSize(new Dimension(0, 42));
         panelFormularioa.add(testuPasahitza, gbc);
 
-        gbc.gridy = 6;
-        gbc.insets = new Insets(0, 0, 12, 0);
-        botoiaSartu = new JButton("SAIOA HASI");
+        DocumentListener garbituErroreaListener = new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) { garbituErrorea(); }
+            @Override
+            public void removeUpdate(DocumentEvent e) { garbituErrorea(); }
+            @Override
+            public void changedUpdate(DocumentEvent e) { garbituErrorea(); }
+        };
+        testuErabiltzailea.getDocument().addDocumentListener(garbituErroreaListener);
+        testuPasahitza.getDocument().addDocumentListener(garbituErroreaListener);
+
+        gbc.gridy = 7;
+        gbc.insets = new Insets(0, 0, 8, 0);
+        botoiaSartu = new JButton(I18n.t("login.submit"));
         botoiaSartu.setPreferredSize(new Dimension(0, 46));
-        UiTema.estiloaEmanBotoiari(botoiaSartu, KOLORE_NAGUSIA, Color.WHITE);
+        botoiaSartu.setMinimumSize(new Dimension(0, 46));
+        UiTema.estiloaEmanBotoiari(botoiaSartu, UiTema.primaryActionBg(), Color.WHITE);
         botoiaSartu.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        botoiaSartu.setIcon(UiTema.sortuIkonoa(UiTema.Ikonoa.ONDO, 16, Color.WHITE));
+        botoiaSartu.setIconTextGap(8);
         panelFormularioa.add(botoiaSartu, gbc);
 
-        panelEdukia.add(panelFormularioa, BorderLayout.CENTER);
+        card.add(panelFormularioa, BorderLayout.CENTER);
 
         // Beheko barra: konexio-egoera + DB ezarpenak
-        JPanel panelOina = new JPanel(new BorderLayout());
-        panelOina.setBackground(KOLORE_ZURIA);
-        panelOina.setBorder(new EmptyBorder(10, 0, 0, 0));
+        JPanel panelOina = new JPanel(new BorderLayout(8, 0));
+        panelOina.setOpaque(false);
+        panelOina.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, UiTema.borderLight()),
+                new EmptyBorder(12, 0, 0, 0)
+        ));
 
-        lblDbEgoera = new JLabel("Konexioa egiaztatzen...");
+        lblDbEgoera = new JLabel(I18n.t("login.db.checking"));
         lblDbEgoera.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        lblDbEgoera.setForeground(UiTema.TEXT_MUTED);
+        lblDbEgoera.setForeground(UiTema.textMuted());
         panelOina.add(lblDbEgoera, BorderLayout.WEST);
 
-        botoiaKonfig = new JButton("Datu-basearen ezarpenak");
-        botoiaKonfig.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        botoiaKonfig.setForeground(UiTema.SKY);
-        botoiaKonfig.setBackground(KOLORE_ZURIA);
+        botoiaKonfig = new JButton(I18n.t("login.db.settings"), UiTema.sortuIkonoa(UiTema.Ikonoa.EZARPENAK, 13, UiTema.SKY_BRIGHT));
+        botoiaKonfig.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        botoiaKonfig.setForeground(UiTema.isModuIluna() ? UiTema.SKY_BRIGHT : UiTema.SKY);
+        botoiaKonfig.setBackground(UiTema.bgCard());
         botoiaKonfig.setBorderPainted(false);
         botoiaKonfig.setContentAreaFilled(false);
         botoiaKonfig.setFocusPainted(false);
+        botoiaKonfig.setIconTextGap(5);
+        botoiaKonfig.setToolTipText(I18n.t("login.db.settings.tooltip"));
         botoiaKonfig.setCursor(new Cursor(Cursor.HAND_CURSOR));
         botoiaKonfig.addActionListener(e -> irekiKonfigElkarrizketa());
         panelOina.add(botoiaKonfig, BorderLayout.EAST);
 
-        panelEdukia.add(panelOina, BorderLayout.SOUTH);
-        add(panelEdukia);
+        card.add(panelOina, BorderLayout.SOUTH);
+        rootBg.add(card, BorderLayout.CENTER);
+        add(rootBg);
 
-        getContentPane().setBackground(KOLORE_ZURIA);
+        getContentPane().setBackground(UiTema.bgApp());
         getRootPane().setDefaultButton(botoiaSartu);
 
         egiaztatuDbEgoeraAsinkrono();
+    }
+
+    private void garbituErrorea() {
+        if (lblErrorea != null && lblErrorea.isVisible()) {
+            lblErrorea.setVisible(false);
+            lblErrorea.setText("");
+        }
     }
 
     private void egiaztatuDbEgoeraAsinkrono() {
@@ -153,11 +207,11 @@ public class LoginIkuspegia extends JFrame {
                 try {
                     boolean ok = get();
                     if (ok) {
-                        lblDbEgoera.setText("\u25CF Datu-basea konektatuta");
-                        lblDbEgoera.setForeground(UiTema.EMERALD_DARK);
+                        lblDbEgoera.setText(I18n.t("login.db.connected"));
+                        lblDbEgoera.setForeground(UiTema.emeraldText());
                     } else {
-                        lblDbEgoera.setText("\u25CF Datu-baserik ez (lineaz kanpoko modua)");
-                        lblDbEgoera.setForeground(UiTema.AMBER.darker());
+                        lblDbEgoera.setText(I18n.t("login.db.offline"));
+                        lblDbEgoera.setForeground(UiTema.amberText());
                     }
                 } catch (Exception ignored) {
                 }
@@ -168,13 +222,13 @@ public class LoginIkuspegia extends JFrame {
 
     private void irekiKonfigElkarrizketa() {
         Properties cfg = Konexioa.getConfig();
-        JDialog dialog = new JDialog(this, "Datu-basearen Konfigurazioa", true);
-        dialog.setSize(400, 360);
+        JDialog dialog = new JDialog(this, I18n.t("login.db.dialog.title"), true);
+        dialog.setSize(450, 415);
         dialog.setLocationRelativeTo(this);
         dialog.setResizable(false);
 
         JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBackground(Color.WHITE);
+        panel.setBackground(UiTema.bgCard());
         panel.setBorder(new EmptyBorder(20, 24, 20, 24));
 
         GridBagConstraints gbc = new GridBagConstraints();
@@ -187,7 +241,19 @@ public class LoginIkuspegia extends JFrame {
         JTextField txtUser = new JTextField(cfg.getProperty("db.user", "root"));
         JPasswordField txtPass = new JPasswordField(cfg.getProperty("db.password", "rootpassword"));
 
-        String[] etiketak = {"Ostalaria (Host):", "Portua:", "Datu-basea:", "Erabiltzailea:", "Pasahitza:"};
+        UiTema.estiloaEmanTestuEremuari(txtHost, "localhost", false);
+        UiTema.estiloaEmanTestuEremuari(txtPort, "3306", false);
+        UiTema.estiloaEmanTestuEremuari(txtName, "salmentak_bermeo", false);
+        UiTema.estiloaEmanTestuEremuari(txtUser, "root", false);
+        UiTema.estiloaEmanPasahitzari(txtPass, I18n.t("login.pass.label"));
+
+        String[] etiketak = {
+                I18n.t("login.db.host"),
+                I18n.t("login.db.port"),
+                I18n.t("login.db.name"),
+                I18n.t("login.db.user"),
+                I18n.t("login.db.pass")
+        };
         JComponent[] eremuak = {txtHost, txtPort, txtName, txtUser, txtPass};
 
         for (int i = 0; i < etiketak.length; i++) {
@@ -196,36 +262,48 @@ public class LoginIkuspegia extends JFrame {
             gbc.weightx = 0.35;
             JLabel lbl = new JLabel(etiketak[i]);
             lbl.setFont(new Font("Segoe UI", Font.BOLD, 12));
+            lbl.setForeground(UiTema.textPrimary());
             panel.add(lbl, gbc);
 
             gbc.gridx = 1;
             gbc.weightx = 0.65;
-            eremuak[i].setPreferredSize(new Dimension(180, 32));
+            eremuak[i].setPreferredSize(new Dimension(210, 36));
+            eremuak[i].setMinimumSize(new Dimension(210, 36));
             panel.add(eremuak[i], gbc);
         }
 
-        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        btnPanel.setBackground(Color.WHITE);
-        btnPanel.setBorder(new EmptyBorder(14, 0, 0, 0));
+        JLabel lblProbaEgoera = new JLabel(" ");
+        lblProbaEgoera.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        gbc.gridx = 0;
+        gbc.gridy = etiketak.length;
+        gbc.gridwidth = 2;
+        gbc.insets = new Insets(10, 4, 2, 4);
+        panel.add(lblProbaEgoera, gbc);
 
-        JButton btnProbatu = new JButton("Probatu");
-        UiTema.estiloaEmanBotoiari(btnProbatu, UiTema.SKY, Color.WHITE);
-        btnProbatu.setPreferredSize(new Dimension(100, 34));
+        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        btnPanel.setBackground(UiTema.bgCard());
+        btnPanel.setBorder(new EmptyBorder(10, 0, 0, 0));
+
+        JButton btnProbatu = new JButton(I18n.t("login.db.test"));
+        UiTema.estiloaEmanBotoiSekundarioari(btnProbatu);
+        btnProbatu.setPreferredSize(new Dimension(110, 36));
         btnProbatu.addActionListener(e -> {
             String err = Konexioa.testKonexioa(
                     txtHost.getText(), txtPort.getText(), txtName.getText(),
                     txtUser.getText(), new String(txtPass.getPassword())
             );
             if (err == null) {
-                JOptionPane.showMessageDialog(dialog, "Konexioa ondo ezarri da!", "Arrakasta", JOptionPane.INFORMATION_MESSAGE);
+                lblProbaEgoera.setText(I18n.t("login.db.test.ok"));
+                lblProbaEgoera.setForeground(UiTema.emeraldText());
             } else {
-                JOptionPane.showMessageDialog(dialog, "Ezin izan da konektatu:\n" + err, "Errorea", JOptionPane.ERROR_MESSAGE);
+                lblProbaEgoera.setText(I18n.tf("login.db.test.err", err));
+                lblProbaEgoera.setForeground(UiTema.dangerText());
             }
         });
 
-        JButton btnGorde = new JButton("Gorde");
-        UiTema.estiloaEmanBotoiari(btnGorde, UiTema.NAVY, Color.WHITE);
-        btnGorde.setPreferredSize(new Dimension(100, 34));
+        JButton btnGorde = new JButton(I18n.t("app.save"));
+        UiTema.estiloaEmanBotoiari(btnGorde, UiTema.primaryActionBg(), Color.WHITE);
+        btnGorde.setPreferredSize(new Dimension(110, 36));
         btnGorde.addActionListener(e -> {
             try {
                 Konexioa.saveConfig(
@@ -233,30 +311,51 @@ public class LoginIkuspegia extends JFrame {
                         txtUser.getText(), new String(txtPass.getPassword())
                 );
                 egiaztatuDbEgoeraAsinkrono();
-                JOptionPane.showMessageDialog(dialog, "Konfigurazioa gorde da (config.properties).");
+                JOptionPane.showMessageDialog(dialog, I18n.t("login.db.saved"));
                 dialog.dispose();
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(dialog, "Errorea gordetzean: " + ex.getMessage(), "Errorea", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(dialog, I18n.tf("login.db.save.err", ex.getMessage()),
+                        I18n.t("app.error.title"), JOptionPane.ERROR_MESSAGE);
             }
         });
 
         btnPanel.add(btnProbatu);
         btnPanel.add(btnGorde);
 
-        gbc.gridx = 0;
-        gbc.gridy = etiketak.length;
-        gbc.gridwidth = 2;
+        gbc.gridy = etiketak.length + 1;
+        gbc.insets = new Insets(6, 4, 0, 4);
         panel.add(btnPanel, gbc);
 
         dialog.add(panel);
         dialog.setVisible(true);
     }
 
+    public void ezarriKargatzen(boolean kargatzen) {
+        botoiaSartu.setEnabled(!kargatzen);
+        botoiaSartu.setText(kargatzen ? I18n.t("login.checking") : I18n.t("login.submit"));
+        testuErabiltzailea.setEnabled(!kargatzen);
+        testuPasahitza.setEnabled(!kargatzen);
+    }
+
     public String getErabiltzaileTestua() { return testuErabiltzailea.getText().trim(); }
+    public void setErabiltzaileTestua(String testua) { testuErabiltzailea.setText(testua != null ? testua : ""); }
     public String getPasahitzaTestua() { return new String(testuPasahitza.getPassword()); }
     public JButton getBotoiaSartu() { return botoiaSartu; }
+    public JButton getBtnGaia() { return btnGaia; }
+    public JButton getBtnHizkuntza() { return btnHizkuntza; }
+
+    JTextField getTestuErabiltzailea() { return testuErabiltzailea; }
+    JPasswordField getTestuPasahitza() { return testuPasahitza; }
 
     public void erroreaErakutsi(String mezua) {
-        JOptionPane.showMessageDialog(this, mezua, "Errorea", JOptionPane.ERROR_MESSAGE);
+        if (lblErrorea != null) {
+            lblErrorea.setText("<html>" + mezua + "</html>");
+            lblErrorea.setVisible(true);
+            revalidate();
+            repaint();
+            testuPasahitza.requestFocusInWindow();
+        } else {
+            JOptionPane.showMessageDialog(this, mezua, I18n.t("app.error.title"), JOptionPane.ERROR_MESSAGE);
+        }
     }
 }

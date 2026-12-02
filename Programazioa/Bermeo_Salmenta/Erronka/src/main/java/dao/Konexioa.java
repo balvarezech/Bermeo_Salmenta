@@ -59,6 +59,10 @@ public class Konexioa {
         return (env != null && !env.trim().isEmpty()) ? env.trim() : fallback;
     }
 
+    public static File getConfigFile() {
+        return bilatuConfigFitxategia();
+    }
+
     private static File bilatuConfigFitxategia() {
         File local = new File(CONFIG_FILE);
         if (local.exists()) {
@@ -97,7 +101,8 @@ public class Konexioa {
     }
 
     /**
-     * Konfigurazio berria memorian ezartzen du eta config.properties fitxategian gordetzen du.
+     * Konfigurazio berria memorian ezartzen du eta config.properties fitxategian gordetzen du
+     * (aurretik zeuden gainerako ezarpenak, adib. ui.theme eta ui.lang, mantenduz).
      */
     public static synchronized void saveConfig(String newHost, String newPort, String newDatabase, String newUser, String newPassword) throws IOException {
         clearCustomJdbcUrl();
@@ -107,16 +112,25 @@ public class Konexioa {
         user = (newUser != null && !newUser.trim().isEmpty()) ? newUser.trim() : "root";
         password = (newPassword != null) ? newPassword : "";
 
+        File target = getConfigFile();
         Properties props = new Properties();
+        if (target != null && target.exists()) {
+            try (FileInputStream fis = new FileInputStream(target)) {
+                props.load(fis);
+            } catch (IOException ignored) {
+            }
+        }
+
         props.setProperty("db.host", host);
         props.setProperty("db.port", port);
         props.setProperty("db.name", database);
         props.setProperty("db.user", user);
         props.setProperty("db.password", password);
 
-        File target = new File(CONFIG_FILE);
-        try (FileOutputStream fos = new FileOutputStream(target)) {
-            props.store(fos, "Bermeo Salmenta - Datu-basearen Konfigurazioa");
+        if (target != null) {
+            try (FileOutputStream fos = new FileOutputStream(target)) {
+                props.store(fos, "Bermeo Salmenta - Aplikazioaren Konfigurazioa");
+            }
         }
     }
 

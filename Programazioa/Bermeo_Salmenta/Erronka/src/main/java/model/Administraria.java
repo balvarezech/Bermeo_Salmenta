@@ -13,6 +13,7 @@ public class Administraria extends Erabiltzailea {
 	 */
 	public Administraria() {
 		super();
+		setRola("administraria");
 	}
 	
 	/**
@@ -28,6 +29,7 @@ public class Administraria extends Erabiltzailea {
 	 */
 	public Administraria(int id, String izena, String abizena, String erabiltzailea, String pasahitza, String emaila) {
 		super(id, izena, abizena, erabiltzailea, pasahitza, emaila);
+		setRola("administraria");
 	}
 	
 	/**

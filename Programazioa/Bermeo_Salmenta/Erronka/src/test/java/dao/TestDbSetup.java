@@ -28,7 +28,7 @@ public class TestDbSetup {
                     + "abizena VARCHAR(50) NOT NULL,"
                     + "erabiltzailea VARCHAR(50) NOT NULL,"
                     + "email VARCHAR(50) NOT NULL UNIQUE,"
-                    + "pasahitza VARCHAR(50) NOT NULL,"
+                    + "pasahitza VARCHAR(255) NOT NULL,"
                     + "rola VARCHAR(30) NOT NULL,"
                     + "idAdministraria INT"
                     + ")");

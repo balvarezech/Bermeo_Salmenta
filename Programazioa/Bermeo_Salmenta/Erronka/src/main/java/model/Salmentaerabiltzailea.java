@@ -13,6 +13,7 @@ public class Salmentaerabiltzailea extends Erabiltzailea {
 	 */
 	public Salmentaerabiltzailea() {
 		super();
+		setRola("salmenta_erabiltzailea");
 	}
 
 	/**
@@ -28,6 +29,7 @@ public class Salmentaerabiltzailea extends Erabiltzailea {
 	public Salmentaerabiltzailea(int id, String izena, String abizena, String erabiltzailea, String pasahitza,
 			String emaila) {
 		super(id, izena, abizena, erabiltzailea, pasahitza, emaila);
+		setRola("salmenta_erabiltzailea");
 	}
 
 	/**

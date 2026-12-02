@@ -1,0 +1,335 @@
+package view;
+
+import com.formdev.flatlaf.FlatClientProperties;
+import com.formdev.flatlaf.FlatLightLaf;
+import dao.ErabiltzaileaDAO;
+import model.Administraria;
+import model.Kudeatzailea;
+import model.ProduktuAukera;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import util.I18n;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class UiOsagaiakTest {
+
+    @BeforeAll
+    static void initLookAndFeel() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            I18n.setHizkuntza(I18n.EU);
+            UiTema.aplikatuGaia(false);
+        });
+    }
+
+    @AfterEach
+    void restoreDefaults() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            I18n.setHizkuntza(I18n.EU);
+            UiTema.aplikatuGaia(false);
+        });
+    }
+
+    @Test
+    void panelGuztiakEtaIkonoakSortuTest() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            assertNotNull(new SalmentaBerriaPanela());
+            assertNotNull(new ArtikuluBerriaPanela());
+            assertNotNull(new ArtikuluaAldatuPanela());
+            assertNotNull(new ArtikuluaBilatuPanela());
+            assertNotNull(new MugimenduBerriaPanela());
+            assertNotNull(new MugimenduakIkusiPanela());
+            assertNotNull(new InprimatuPanela());
+            assertNotNull(new ErabiltzaileKudeaketaPanela());
+
+            BufferedImage img = new BufferedImage(24, 24, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g2 = img.createGraphics();
+            for (UiTema.Ikonoa ik : UiTema.Ikonoa.values()) {
+                Icon icon = UiTema.sortuIkonoa(ik, 16, UiTema.NAVY);
+                assertNotNull(icon);
+                assertEquals(16, icon.getIconWidth());
+                assertEquals(16, icon.getIconHeight());
+                icon.paintIcon(null, g2, 4, 4);
+            }
+            g2.dispose();
+        });
+    }
+
+    @Test
+    void taulaZenbakizkoOrdenazioaTest() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            DefaultTableModel model = new DefaultTableModel(new String[]{"ID", "Prezioa (\u20AC)", "Stock"}, 0);
+            model.addRow(new Object[]{"A", "12.00", "100"});
+            model.addRow(new Object[]{"B", "5.50", "20"});
+            model.addRow(new Object[]{"C", "100.00", "3"});
+
+            JTable taula = new JTable(model);
+            UiTema.estiloaEmanTaulari(taula, 2, -1, -1);
+
+            taula.getRowSorter().toggleSortOrder(2); // Stock ASC: 3, 20, 100
+            assertEquals("3", taula.getValueAt(0, 2).toString());
+            assertEquals("20", taula.getValueAt(1, 2).toString());
+            assertEquals("100", taula.getValueAt(2, 2).toString());
+
+            taula.getRowSorter().toggleSortOrder(1); // Prezioa ASC: 5.50, 12.00, 100.00
+            assertEquals("5.50", taula.getValueAt(0, 1).toString());
+            assertEquals("12.00", taula.getValueAt(1, 1).toString());
+            assertEquals("100.00", taula.getValueAt(2, 1).toString());
+        });
+    }
+
+    @Test
+    void salmentaBerriaKatalogoaEtaItzultzekoaTest() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            SalmentaBerriaPanela p = new SalmentaBerriaPanela();
+            assertFalse(p.getTxtData().isEditable());
+            assertEquals(LocalDate.now().toString(), p.getTxtData().getText());
+
+            List<ProduktuAukera> datuak = Arrays.asList(
+                    new ProduktuAukera("LI-001", "Bermeoko Historia", "Liburua", 18.50, 10, 3, "liburua"),
+                    new ProduktuAukera("CD-001", "Kanta Zaharrak", "Diskoa", 12.00, 0, 2, "cd")
+            );
+            p.kargatuProduktuAukerak(datuak);
+            assertEquals(2, p.getTaulaKatalogoa().getRowCount());
+
+            p.getChkStockDutenak().doClick();
+            assertEquals(1, p.getTaulaKatalogoa().getRowCount());
+            assertEquals("LI-001", p.getHautatutakoProduktua().getId());
+
+            p.getChkStockDutenak().doClick();
+            p.getTxtBilatuProduktua().setText("Kanta");
+            assertEquals(1, p.getTaulaKatalogoa().getRowCount());
+            assertEquals("CD-001", p.getHautatutakoProduktua().getId());
+            assertFalse(p.getBtnGehituOrgara().isEnabled());
+
+            p.eguneratuOrgaLaburpena(18.50, 1);
+            p.getTxtJasotakoa().setText("20");
+            assertTrue(p.getLblItzultzekoa().getText().contains("1.50"));
+        });
+    }
+
+    @Test
+    void mugimenduBerriaStockBlokeoaEtaDataFinkoaTest() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            MugimenduBerriaPanela p = new MugimenduBerriaPanela();
+            assertFalse(p.getTxtData().isEditable());
+            assertEquals(LocalDate.now().toString(), p.getTxtData().getText());
+
+            p.kargatuProduktuAukerak(Arrays.asList(
+                    new ProduktuAukera("KO-001", "Hegaluzea", "Kontserba", 12.50, 5, 3, "kontserba")
+            ));
+
+            assertEquals("sartu", p.getMugimenduMotaDb());
+            assertTrue(p.getBtnGorde().isEnabled());
+
+            p.ezarriMota("irten");
+            assertEquals("irten", p.getMugimenduMotaDb());
+            p.getSpKantitatea().setValue(4);
+            assertTrue(p.getBtnGorde().isEnabled());
+
+            p.getSpKantitatea().setValue(6);
+            assertFalse(p.getBtnGorde().isEnabled());
+            assertTrue(p.getLblStockInfo().getText().contains("KONTUZ"));
+        });
+    }
+
+    @Test
+    void artikuluaBilatuStockIragazkiaTest() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            ArtikuluaBilatuPanela p = new ArtikuluaBilatuPanela();
+            assertEquals("St. Min", p.getTaulaArtikuluak().getColumnName(5));
+
+            ArrayList<String> datuak = new ArrayList<>();
+            datuak.add("LI-001;;Liburua;;Deskr;;18.5;;12;;5;;liburua");
+            datuak.add("KO-001;;Kontserba;;Deskr;;12.5;;3;;5;;kontserba");
+            datuak.add("CD-001;;Diskoa;;Deskr;;10.0;;0;;2;;cd");
+            p.kargatuDatuakTaulan(datuak);
+
+            assertEquals(3, p.getTaulaArtikuluak().getRowCount());
+
+            p.getCbStockEgoera().setSelectedItem("Stock baxua (<= Min)");
+            assertEquals(2, p.getTaulaArtikuluak().getRowCount());
+
+            p.getCbStockEgoera().setSelectedItem("Agortuta (= 0)");
+            assertEquals(1, p.getTaulaArtikuluak().getRowCount());
+            assertEquals("CD-001", p.getTaulaArtikuluak().getValueAt(0, 0));
+        });
+    }
+
+    @Test
+    void erabiltzaileEtaArtikuluAldatuModuakTest() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            assertEquals("Administraria", ErabiltzaileKudeaketaPanela.rolaBistara("administraria"));
+            assertEquals("Kudeatzailea", ErabiltzaileKudeaketaPanela.rolaBistara("kudeatzailea"));
+            assertEquals("Saltzailea", ErabiltzaileKudeaketaPanela.rolaBistara("salmenta_erabiltzailea"));
+
+            assertEquals("administraria", ErabiltzaileKudeaketaPanela.rolaDatuBasera("Administraria"));
+            assertEquals("kudeatzailea", ErabiltzaileKudeaketaPanela.rolaDatuBasera("Kudeatzailea"));
+            assertEquals("salmenta_erabiltzailea", ErabiltzaileKudeaketaPanela.rolaDatuBasera("Saltzailea"));
+
+            ErabiltzaileKudeaketaPanela erabPanel = new ErabiltzaileKudeaketaPanela();
+            assertTrue(erabPanel.getBtnGehitu().isVisible());
+            assertFalse(erabPanel.getBtnEguneratu().isVisible());
+            assertFalse(erabPanel.getBtnEzabatu().isEnabled());
+
+            erabPanel.ezarriEditModua(true, "#1 - Jon");
+            assertFalse(erabPanel.getBtnGehitu().isVisible());
+            assertTrue(erabPanel.getBtnEguneratu().isVisible());
+            assertTrue(erabPanel.getBtnEzabatu().isEnabled());
+
+            ArtikuluaAldatuPanela aldatuPanel = new ArtikuluaAldatuPanela();
+            assertFalse(aldatuPanel.getBtnEguneratu().isEnabled());
+            assertFalse(aldatuPanel.getBtnEzabatu().isEnabled());
+
+            aldatuPanel.ezarriHautaketaEgoera("LI-001");
+            assertTrue(aldatuPanel.getBtnEguneratu().isEnabled());
+            assertTrue(aldatuPanel.getBtnEzabatu().isEnabled());
+        });
+    }
+
+    @Test
+    void moduIlunaHizkuntzakGrafikoaRolakEtaProfilaTest() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            UiTema.aplikatuGaia(true);
+            I18n.setHizkuntza(I18n.ES);
+            assertTrue(UiTema.isModuIluna());
+            assertEquals("Administrador/a", ErabiltzaileKudeaketaPanela.rolaBistara("administraria"));
+            assertEquals("Gestor/a", ErabiltzaileKudeaketaPanela.rolaBistara("kudeatzailea"));
+
+            // SalmentaGrafikoPanela marraztu eta datuekin probatu
+            SalmentaGrafikoPanela grafikoa = new SalmentaGrafikoPanela();
+            Map<LocalDate, Double> datuak = new LinkedHashMap<>();
+            LocalDate gaur = LocalDate.now();
+            for (int i = 6; i >= 0; i--) {
+                datuak.put(gaur.minusDays(i), (7 - i) * 15.5);
+            }
+            grafikoa.eguneratuDatuak(datuak);
+            grafikoa.setSize(760, 250);
+            grafikoa.doLayout();
+            BufferedImage canvas = new BufferedImage(760, 250, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g2 = canvas.createGraphics();
+            grafikoa.paint(g2);
+            g2.dispose();
+
+            // AdminIkuspegia rol-bereizketa (#11)
+            AdminIkuspegia adminView = new AdminIkuspegia();
+            Administraria admin = new Administraria(1, "Jon", "Artetxe", "jartetxe", "", "jon@bermeo.eus");
+            adminView.ezarriErabiltzailea(admin);
+            assertTrue(adminView.isErabiltzaileKudeaketaBaimenduta());
+            assertTrue(adminView.getBtnErabiltzaileak().isVisible());
+
+            Kudeatzailea kud = new Kudeatzailea(2, "Ane", "Mendizabal", "amendi", "", "ane@bermeo.eus");
+            adminView.ezarriErabiltzailea(kud);
+            assertFalse(adminView.isErabiltzaileKudeaketaBaimenduta());
+            assertFalse(adminView.getBtnErabiltzaileak().isVisible());
+
+            // Profila elkarrizketa sortzea mod ilun + gaztelanian
+            ProfilaElkarrizketa profDlg = new ProfilaElkarrizketa(adminView, kud, new ErabiltzaileaDAO(), null);
+            assertNotNull(profDlg.getBtnAldatu());
+            assertNotNull(profDlg.getTxtUnekoa());
+            profDlg.dispose();
+            adminView.dispose();
+        });
+    }
+
+    @Test
+    void hizkuntzaBotoiaTestuOsoaTest() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            I18n.setHizkuntza(I18n.EU);
+            JButton btnEu = UiTema.sortuHizkuntzaBotoia();
+            assertEquals("ES", btnEu.getText());
+            assertEquals("ES", kalkulatuErakutsitakoTestua(btnEu));
+
+            I18n.setHizkuntza(I18n.ES);
+            JButton btnEs = UiTema.sortuHizkuntzaBotoia();
+            assertEquals("EUS", btnEs.getText());
+            assertEquals("EUS", kalkulatuErakutsitakoTestua(btnEs));
+        });
+    }
+
+    private static String kalkulatuErakutsitakoTestua(JButton btn) {
+        Dimension pref = btn.getPreferredSize();
+        Insets insets = btn.getInsets();
+        Rectangle viewR = new Rectangle(
+                Math.max(0, pref.width - insets.left - insets.right),
+                Math.max(0, pref.height - insets.top - insets.bottom)
+        );
+        Rectangle iconR = new Rectangle();
+        Rectangle textR = new Rectangle();
+        return SwingUtilities.layoutCompoundLabel(
+                btn,
+                btn.getFontMetrics(btn.getFont()),
+                btn.getText(),
+                btn.getIcon(),
+                btn.getVerticalAlignment(),
+                btn.getHorizontalAlignment(),
+                btn.getVerticalTextPosition(),
+                btn.getHorizontalTextPosition(),
+                viewR,
+                iconR,
+                textR,
+                btn.getIconTextGap()
+        );
+    }
+
+    @Test
+    void loginTestuEremuakAltueraEtaDescenderTest() throws Exception {
+        for (boolean iluna : new boolean[]{false, true}) {
+            SwingUtilities.invokeAndWait(() -> {
+                UiTema.aplikatuGaia(iluna);
+                LoginIkuspegia login = new LoginIkuspegia();
+                try {
+                    login.addNotify();
+                    login.setSize(520, 690);
+                    login.validate();
+                    login.doLayout();
+
+                    egiaztatuLoginEremuak(login);
+
+                    login.erroreaErakutsi("Errore proba");
+                    login.validate();
+                    login.doLayout();
+
+                    egiaztatuLoginEremuak(login);
+                } finally {
+                    login.dispose();
+                }
+            });
+        }
+    }
+
+    private static void egiaztatuLoginEremuak(LoginIkuspegia login) {
+        JTextField userField = login.getTestuErabiltzailea();
+        JPasswordField passField = login.getTestuPasahitza();
+        JButton submitBtn = login.getBotoiaSartu();
+
+        assertTrue(userField.getHeight() >= 42, "Erabiltzaile eremuaren altuera: " + userField.getHeight());
+        assertTrue(passField.getHeight() >= 42, "Pasahitz eremuaren altuera: " + passField.getHeight());
+        assertTrue(submitBtn.getHeight() >= 46, "Sartu botoiaren altuera: " + submitBtn.getHeight());
+
+        egiaztatuAltueraErabilgarria(userField);
+        egiaztatuAltueraErabilgarria(passField);
+    }
+
+    private static void egiaztatuAltueraErabilgarria(JTextField field) {
+        Insets ins = field.getInsets();
+        Object padObj = field.getClientProperty(FlatClientProperties.TEXT_FIELD_PADDING);
+        Insets pad = (padObj instanceof Insets) ? (Insets) padObj : new Insets(0, 0, 0, 0);
+        int barneAltuera = field.getHeight() - ins.top - ins.bottom - pad.top - pad.bottom;
+        int fontAltuera = field.getFontMetrics(field.getFont()).getHeight();
+        assertTrue(barneAltuera >= fontAltuera,
+                "Barne altuera (" + barneAltuera + ") letra-tipoaren altuera (" + fontAltuera + ") baino txikiagoa da");
+    }
+}

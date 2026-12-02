@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS erabiltzailea (
     abizena VARCHAR(50) NOT NULL,
     erabiltzailea VARCHAR(50) NOT NULL,
     email VARCHAR(50) NOT NULL UNIQUE,
-    pasahitza VARCHAR(50) NOT NULL,
+    pasahitza VARCHAR(255) NOT NULL,
     rola ENUM('administraria', 'kudeatzailea', 'salmenta_erabiltzailea') NOT NULL,
     idAdministraria INT,
     FOREIGN KEY (idAdministraria) REFERENCES erabiltzailea(idErabiltzailea)
@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS erabiltzaile_historikoa (
     abizena VARCHAR(50) NOT NULL,
     erabiltzailea VARCHAR(50) NOT NULL,
     email VARCHAR(50) NOT NULL, 
-    pasahitza VARCHAR(50) NOT NULL,
+    pasahitza VARCHAR(255) NOT NULL,
     rola ENUM('administraria', 'kudeatzailea', 'salmenta_erabiltzailea') NOT NULL,
     idAdministraria INT, 
     data DATE NOT NULL,
@@ -192,7 +192,7 @@ GRANT SELECT ON salmentak_bermeo.produktu_historikoa TO 'rol_kudeatzaile';
 GRANT SELECT ON salmentak_bermeo.produktua TO 'rol_saltzaile';
 GRANT UPDATE (stock) ON salmentak_bermeo.produktua TO 'rol_saltzaile';
 GRANT SELECT, INSERT, UPDATE, DELETE ON salmentak_bermeo.salmenta TO 'rol_saltzaile';
-GRANT SELECT, INSERT ON salmentak_bermeo.saldu_da TO 'rol_saltzaile';
+GRANT SELECT, INSERT, UPDATE, DELETE ON salmentak_bermeo.saldu_da TO 'rol_saltzaile';
 GRANT SELECT ON salmentak_bermeo.produktu_historikoa TO 'rol_saltzaile';
 GRANT SELECT, INSERT ON salmentak_bermeo.stockmugimendua TO 'rol_saltzaile';
 

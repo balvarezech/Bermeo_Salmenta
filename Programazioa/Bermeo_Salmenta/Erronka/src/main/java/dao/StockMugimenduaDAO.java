@@ -117,7 +117,7 @@ public class StockMugimenduaDAO {
             params.add(q);
         }
 
-        if (mota != null && !mota.equalsIgnoreCase("Guztiak")) {
+        if (mota != null && !mota.equalsIgnoreCase("Guztiak") && !mota.equalsIgnoreCase("Todos")) {
             String motaDb = normalizatuMota(mota);
             if (motaDb != null) {
                 sql.append(" AND LOWER(m.mota) = ?");
@@ -125,7 +125,7 @@ public class StockMugimenduaDAO {
             }
         }
 
-        if (kudeatzailea != null && !kudeatzailea.equalsIgnoreCase("Guztiak")) {
+        if (kudeatzailea != null && !kudeatzailea.equalsIgnoreCase("Guztiak") && !kudeatzailea.equalsIgnoreCase("Todos")) {
             try {
                 int kudeatzaileaId = Integer.parseInt(kudeatzailea.split(" - ")[0].trim());
                 sql.append(" AND m.idKudeatzailea = ?");
@@ -168,8 +168,8 @@ public class StockMugimenduaDAO {
     private String normalizatuMota(String mota) {
         if (mota == null) return null;
         String m = mota.trim().toLowerCase(Locale.ROOT);
-        if ("sarrera".equals(m) || "sartu".equals(m)) return "sartu";
-        if ("irteera".equals(m) || "irten".equals(m)) return "irten";
+        if ("sarrera".equals(m) || "sartu".equals(m) || "entrada".equals(m)) return "sartu";
+        if ("irteera".equals(m) || "irten".equals(m) || "salida".equals(m)) return "irten";
         return m;
     }
 

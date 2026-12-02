@@ -128,5 +128,12 @@ GRANT UPDATE (stock) ON salmentak_bermeo.produktua TO 'rol_saltzaile';
 GRANT SELECT, INSERT ON salmentak_bermeo.saldu_da TO 'rol_saltzaile';
 GRANT SELECT, INSERT ON salmentak_bermeo.stockmugimendua TO 'rol_saltzaile';
 
+-- 8. Zabaldu pasahitza zutabea hash seguruak (PBKDF2-SHA256) gordetzeko
+ALTER TABLE erabiltzailea
+    MODIFY COLUMN pasahitza VARCHAR(255) NOT NULL;
+
+ALTER TABLE erabiltzaile_historikoa
+    MODIFY COLUMN pasahitza VARCHAR(255) NOT NULL;
+
 SET FOREIGN_KEY_CHECKS = 1;
 FLUSH PRIVILEGES;

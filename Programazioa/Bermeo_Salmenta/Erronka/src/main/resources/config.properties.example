@@ -1,6 +1,8 @@
-# Bermeo Salmenta - Datu-basearen Konfigurazioa
+# Bermeo Salmenta - Datu-basearen eta UI-aren Konfigurazioa
 db.host=localhost
 db.port=3306
 db.name=salmentak_bermeo
 db.user=root
 db.password=rootpassword
+ui.theme=light
+ui.lang=eu

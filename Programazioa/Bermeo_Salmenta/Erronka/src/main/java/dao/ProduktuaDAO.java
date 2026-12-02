@@ -1,12 +1,15 @@
 package dao;
 
 import Logger.LoggerHtml;
+import model.ArtikuluMota;
 import model.ProduktuAukera;
 
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -20,9 +23,14 @@ public class ProduktuaDAO {
 
     private static final Pattern ID_BALIOZKOA = Pattern.compile("^[A-Za-z0-9_-]{2,30}$");
     private String azkenErrorea = "";
+    private int azkenStockDoikuntza = 0;
 
     public String getAzkenErrorea() {
         return azkenErrorea;
+    }
+
+    public int getAzkenStockDoikuntza() {
+        return azkenStockDoikuntza;
     }
 
     public static boolean baliozkoIdDa(String id) {
@@ -198,9 +206,12 @@ public class ProduktuaDAO {
             params.add(q);
             params.add(q);
         }
-        if (mota != null && !mota.equalsIgnoreCase("Guztiak")) {
-            sql.append(" AND LOWER(mota) = ?");
-            params.add(mota.trim().toLowerCase(Locale.ROOT));
+        if (mota != null && !mota.trim().isEmpty()) {
+            String kanonikoa = ArtikuluMota.motaDatuBasera(mota);
+            if (!"Guztiak".equalsIgnoreCase(kanonikoa)) {
+                sql.append(" AND LOWER(mota) = ?");
+                params.add(kanonikoa.toLowerCase(Locale.ROOT));
+            }
         }
         if (prezioMin != null && !prezioMin.trim().isEmpty()) {
             try {
@@ -260,7 +271,7 @@ public class ProduktuaDAO {
                    + "FROM saldu_da sd "
                    + "JOIN salmenta s ON sd.idSalmenta = s.idSalmenta "
                    + "JOIN produktua p ON sd.idProduktua = p.idProduktua "
-                   + "WHERE s.data >= ? "
+                   + "WHERE s.bukatuta = true AND s.data >= ? "
                    + "GROUP BY p.idProduktua, p.produktuIzena, p.mota "
                    + "ORDER BY total DESC LIMIT 5";
         try (Connection kon = Konexioa.getKonexioa();
@@ -407,7 +418,7 @@ public class ProduktuaDAO {
             ps.setDouble(4, prezioa);
             ps.setInt(5, stock);
             ps.setInt(6, stockMinimoa);
-            ps.setString(7, mota != null ? mota.trim().toLowerCase(Locale.ROOT) : "bestelakoak");
+            ps.setString(7, mota != null ? ArtikuluMota.motaDatuBasera(mota) : "bestelakoak");
             boolean ondo = ps.executeUpdate() > 0;
             if (ondo) {
                 LoggerHtml.logActivity("Produktua gehitu da: " + idGarbia + " - " + izena);
@@ -435,7 +446,17 @@ public class ProduktuaDAO {
      */
     public boolean eguneratuProduktua(String idZaharra, String idBerria, String izena, String deskribapena,
                                       double prezioa, int stock, int stockMinimoa, String mota) {
+        return eguneratuProduktua(idZaharra, idBerria, izena, deskribapena, prezioa, stock, stockMinimoa, mota, null);
+    }
+
+    /**
+     * Artikulu baten datuak eguneratzen ditu transakzio atomikoan, eta stock-a aldatu bada
+     * doikuntza-mugimendu automatikoa ('sartu'/'irten') erregistratzen du stockmugimendua taulan.
+     */
+    public boolean eguneratuProduktua(String idZaharra, String idBerria, String izena, String deskribapena,
+                                      double prezioa, int stock, int stockMinimoa, String mota, Integer idKudeatzailea) {
         azkenErrorea = "";
+        azkenStockDoikuntza = 0;
         if (idZaharra == null || idZaharra.trim().isEmpty()) {
             azkenErrorea = "Jatorrizko ID-a hutsik dago.";
             return false;
@@ -460,35 +481,89 @@ public class ProduktuaDAO {
             return false;
         }
 
-        String sql = "UPDATE produktua SET idProduktua = ?, produktuIzena = ?, deskribapena = ?, prezioa = ?, stock = ?, stock_minimoa = ?, mota = ? "
-                   + "WHERE idProduktua = ?";
-        try (Connection kon = Konexioa.getKonexioa();
-             PreparedStatement ps = kon.prepareStatement(sql)) {
-            ps.setString(1, berria);
-            ps.setString(2, izena.trim());
-            ps.setString(3, deskribapena != null ? deskribapena.trim() : "");
-            ps.setDouble(4, prezioa);
-            ps.setInt(5, stock);
-            ps.setInt(6, stockMinimoa);
-            ps.setString(7, mota != null ? mota.trim().toLowerCase(Locale.ROOT) : "bestelakoak");
-            ps.setString(8, zaharra);
-            boolean ondo = ps.executeUpdate() > 0;
-            if (ondo) {
-                LoggerHtml.logActivity("Produktua (" + zaharra + " -> " + berria + ") eguneratu da.");
-            } else {
-                azkenErrorea = "Ez da aurkitu eguneratzeko artikulua: " + zaharra;
+        String motaGarbia = mota != null ? ArtikuluMota.motaDatuBasera(mota) : "bestelakoak";
+        String sqlAurkituStock = "SELECT stock FROM produktua WHERE idProduktua = ? FOR UPDATE";
+        String sqlUpdate = "UPDATE produktua SET idProduktua = ?, produktuIzena = ?, deskribapena = ?, prezioa = ?, stock = ?, stock_minimoa = ?, mota = ? "
+                + "WHERE idProduktua = ?";
+        String sqlMugimendua = "INSERT INTO stockmugimendua (idProduktua, idKudeatzailea, data, kantitatea, mota) VALUES (?, ?, ?, ?, ?)";
+
+        Connection kon = null;
+        try {
+            kon = Konexioa.getKonexioa();
+            kon.setAutoCommit(false);
+
+            int aurrekoStock;
+            try (PreparedStatement psStock = kon.prepareStatement(sqlAurkituStock)) {
+                psStock.setString(1, zaharra);
+                try (ResultSet rs = psStock.executeQuery()) {
+                    if (!rs.next()) {
+                        kon.rollback();
+                        azkenErrorea = "Ez da aurkitu eguneratzeko artikulua: " + zaharra;
+                        return false;
+                    }
+                    aurrekoStock = rs.getInt("stock");
+                }
             }
-            return ondo;
+
+            try (PreparedStatement ps = kon.prepareStatement(sqlUpdate)) {
+                ps.setString(1, berria);
+                ps.setString(2, izena.trim());
+                ps.setString(3, deskribapena != null ? deskribapena.trim() : "");
+                ps.setDouble(4, prezioa);
+                ps.setInt(5, stock);
+                ps.setInt(6, stockMinimoa);
+                ps.setString(7, motaGarbia);
+                ps.setString(8, zaharra);
+                if (ps.executeUpdate() <= 0) {
+                    kon.rollback();
+                    azkenErrorea = "Ez da aurkitu eguneratzeko artikulua: " + zaharra;
+                    return false;
+                }
+            }
+
+            int delta = stock - aurrekoStock;
+            if (delta != 0 && idKudeatzailea != null && idKudeatzailea > 0) {
+                try (PreparedStatement psMug = kon.prepareStatement(sqlMugimendua)) {
+                    psMug.setString(1, berria);
+                    psMug.setInt(2, idKudeatzailea);
+                    psMug.setDate(3, java.sql.Date.valueOf(LocalDate.now()));
+                    psMug.setInt(4, Math.abs(delta));
+                    psMug.setString(5, delta > 0 ? "sartu" : "irten");
+                    psMug.executeUpdate();
+                }
+                azkenStockDoikuntza = delta;
+            }
+
+            kon.commit();
+            LoggerHtml.logActivity("Produktua (" + zaharra + " -> " + berria + ") eguneratu da"
+                    + (azkenStockDoikuntza != 0 ? " [Stock doikuntza: " + azkenStockDoikuntza + "]" : "") + ".");
+            return true;
         } catch (SQLException e) {
             azkenErrorea = "Datu-base errorea produktua eguneratzean: " + e.getMessage();
             System.err.println("Errorea produktua eguneratzean: " + e.getMessage());
             LoggerHtml.logError("Errorea produktua (" + zaharra + ") eguneratzean", e);
+            if (kon != null) {
+                try {
+                    kon.rollback();
+                } catch (SQLException ex) {
+                    LoggerHtml.logError("Errorea rollback egiterakoan (eguneratuProduktua)", ex);
+                }
+            }
             return false;
+        } finally {
+            if (kon != null) {
+                try {
+                    kon.setAutoCommit(true);
+                    kon.close();
+                } catch (SQLException ex) {
+                    LoggerHtml.logError("Errorea konexioa ixterakoan (eguneratuProduktua)", ex);
+                }
+            }
         }
     }
 
     public boolean eguneratuProduktua(String id, String izena, String deskribapena, double prezioa, int stock, int stockMinimoa, String mota) {
-        return eguneratuProduktua(id, id, izena, deskribapena, prezioa, stock, stockMinimoa, mota);
+        return eguneratuProduktua(id, id, izena, deskribapena, prezioa, stock, stockMinimoa, mota, null);
     }
 
     /**
@@ -536,7 +611,7 @@ public class ProduktuaDAO {
               + "JOIN erabiltzailea e ON s.idSaltzailea = e.idErabiltzailea "
               + "LEFT JOIN saldu_da sd ON s.idSalmenta = sd.idSalmenta "
               + "LEFT JOIN produktua p ON sd.idProduktua = p.idProduktua "
-              + "WHERE 1=1"
+              + "WHERE s.bukatuta = true"
         );
 
         ArrayList<Object> params = new ArrayList<>();
@@ -583,7 +658,7 @@ public class ProduktuaDAO {
     }
 
     public double lortuSalmentaTotalaGuztira() {
-        String sql = "SELECT COALESCE(SUM(totala), 0) FROM salmenta";
+        String sql = "SELECT COALESCE(SUM(totala), 0) FROM salmenta WHERE bukatuta = true";
         try (Connection kon = Konexioa.getKonexioa();
              PreparedStatement ps = kon.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -597,7 +672,7 @@ public class ProduktuaDAO {
     }
 
     public double lortuGaurkoSalmentak() {
-        String sql = "SELECT COALESCE(SUM(totala), 0) FROM salmenta WHERE data = ?";
+        String sql = "SELECT COALESCE(SUM(totala), 0) FROM salmenta WHERE bukatuta = true AND data = ?";
         try (Connection kon = Konexioa.getKonexioa();
              PreparedStatement ps = kon.prepareStatement(sql)) {
             ps.setDate(1, java.sql.Date.valueOf(LocalDate.now()));
@@ -610,6 +685,43 @@ public class ProduktuaDAO {
             LoggerHtml.logError("Errorea gaurko salmentak kalkulatzean", e);
         }
         return 0.0;
+    }
+
+    /**
+     * Azken N egunetako salmenta amaituen bilakaera itzultzen du egun bakoitzerako (0.0 hutsuneetan).
+     */
+    public Map<LocalDate, Double> lortuEgunekoSalmentak(int egunak) {
+        int epe = Math.max(1, egunak);
+        LocalDate gaur = LocalDate.now();
+        LocalDate hasiera = gaur.minusDays(epe - 1L);
+
+        Map<LocalDate, Double> seriea = new LinkedHashMap<>();
+        for (LocalDate d = hasiera; !d.isAfter(gaur); d = d.plusDays(1)) {
+            seriea.put(d, 0.0);
+        }
+
+        String sql = "SELECT data, COALESCE(SUM(totala), 0) AS guztira "
+                + "FROM salmenta WHERE bukatuta = true AND data >= ? AND data <= ? "
+                + "GROUP BY data ORDER BY data ASC";
+        try (Connection kon = Konexioa.getKonexioa();
+             PreparedStatement ps = kon.prepareStatement(sql)) {
+            ps.setDate(1, java.sql.Date.valueOf(hasiera));
+            ps.setDate(2, java.sql.Date.valueOf(gaur));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    java.sql.Date d = rs.getDate("data");
+                    if (d != null) {
+                        LocalDate ld = d.toLocalDate();
+                        if (seriea.containsKey(ld)) {
+                            seriea.put(ld, rs.getDouble("guztira"));
+                        }
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            LoggerHtml.logError("Errorea eguneko salmenten seriea lortzean", e);
+        }
+        return seriea;
     }
 
     public int lortuProduktuKopurua() {
