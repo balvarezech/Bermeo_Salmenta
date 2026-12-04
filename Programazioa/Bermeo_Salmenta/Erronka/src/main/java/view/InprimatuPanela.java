@@ -77,10 +77,10 @@ public class InprimatuPanela extends JPanel {
         JPanel panelOina = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         panelOina.setOpaque(false);
 
-        btnAtzera = new JButton(I18n.t("app.back"), UiTema.sortuIkonoa(UiTema.Ikonoa.ITZULI, 15, Color.WHITE));
-        UiTema.estiloaEmanBotoiari(btnAtzera, UiTema.BTN_SECONDARY, Color.WHITE);
+        btnAtzera = new JButton(I18n.t("app.back"), UiTema.sortuIkonoa(UiTema.Ikonoa.ITZULI, 15, UiTema.textPrimary()));
+        UiTema.estiloaEmanBotoiSekundarioari(btnAtzera);
         btnAtzera.setIconTextGap(8);
-        btnAtzera.setPreferredSize(new Dimension(160, 40));
+        btnAtzera.setPreferredSize(new Dimension(150, 38));
         panelOina.add(btnAtzera);
 
         add(panelOina, BorderLayout.SOUTH);
@@ -98,7 +98,7 @@ public class InprimatuPanela extends JPanel {
                 new EmptyBorder(10, 14, 10, 14)
         ));
 
-        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 2));
+        JPanel row1 = new JPanel(new UiTema.WrapLayout(FlowLayout.LEFT, 10, 6));
         row1.setOpaque(false);
         row1.add(sortuEtiketa(I18n.t("rep.start.date")));
         txtSalmentakHasiera = new JTextField(9);
@@ -133,9 +133,7 @@ public class InprimatuPanela extends JPanel {
         tableWrap.add(lblSalmentakLaburpena, BorderLayout.NORTH);
 
         taulaAurrebistaSalmentak = new JTable();
-        JScrollPane scroll = new JScrollPane(taulaAurrebistaSalmentak);
-        scroll.setBorder(BorderFactory.createLineBorder(UiTema.borderLight()));
-        scroll.getViewport().setBackground(UiTema.bgCard());
+        JScrollPane scroll = UiTema.sortuTaulaScroll(taulaAurrebistaSalmentak, I18n.t("table.empty.reports"));
         tableWrap.add(scroll, BorderLayout.CENTER);
         mainPanel.add(tableWrap, BorderLayout.CENTER);
 
@@ -168,7 +166,7 @@ public class InprimatuPanela extends JPanel {
                 new EmptyBorder(10, 14, 10, 14)
         ));
 
-        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 2));
+        JPanel row1 = new JPanel(new UiTema.WrapLayout(FlowLayout.LEFT, 10, 6));
         row1.setOpaque(false);
         row1.add(sortuEtiketa(I18n.t("col.article") + ":"));
         cbMugimenduArtikulua = new JComboBox<>(new String[]{I18n.t("cat.all")});
@@ -226,9 +224,7 @@ public class InprimatuPanela extends JPanel {
         tableWrap.add(lblMugimenduakLaburpena, BorderLayout.NORTH);
 
         taulaAurrebistaMugimenduak = new JTable();
-        JScrollPane scroll = new JScrollPane(taulaAurrebistaMugimenduak);
-        scroll.setBorder(BorderFactory.createLineBorder(UiTema.borderLight()));
-        scroll.getViewport().setBackground(UiTema.bgCard());
+        JScrollPane scroll = UiTema.sortuTaulaScroll(taulaAurrebistaMugimenduak, I18n.t("table.empty.reports"));
         tableWrap.add(scroll, BorderLayout.CENTER);
         mainPanel.add(tableWrap, BorderLayout.CENTER);
 
@@ -281,9 +277,7 @@ public class InprimatuPanela extends JPanel {
         tableWrap.add(lblArtikuluakLaburpena, BorderLayout.NORTH);
 
         taulaAurrebistaArtikuluak = new JTable();
-        JScrollPane scroll = new JScrollPane(taulaAurrebistaArtikuluak);
-        scroll.setBorder(BorderFactory.createLineBorder(UiTema.borderLight()));
-        scroll.getViewport().setBackground(UiTema.bgCard());
+        JScrollPane scroll = UiTema.sortuTaulaScroll(taulaAurrebistaArtikuluak, I18n.t("table.empty.reports"));
         tableWrap.add(scroll, BorderLayout.CENTER);
         mainPanel.add(tableWrap, BorderLayout.CENTER);
 
@@ -312,18 +306,25 @@ public class InprimatuPanela extends JPanel {
         lbl.setForeground(UiTema.textMuted());
         p.add(lbl);
 
-        p.add(sortuPresetBotoia(I18n.t("mov.view.preset.today"), () -> aplikatuPreset(mota, txtHasi, txtAma, LocalDate.now(), LocalDate.now())));
-        p.add(sortuPresetBotoia(I18n.t("mov.view.preset.7d"), () -> aplikatuPreset(mota, txtHasi, txtAma, LocalDate.now().minusDays(7), LocalDate.now())));
-        p.add(sortuPresetBotoia(I18n.t("mov.view.preset.month"), () -> aplikatuPreset(mota, txtHasi, txtAma, LocalDate.now().withDayOfMonth(1), LocalDate.now())));
-        p.add(sortuPresetBotoia(I18n.t("mov.view.preset.year"), () -> aplikatuPreset(mota, txtHasi, txtAma, LocalDate.now().withDayOfYear(1), LocalDate.now())));
-        p.add(sortuPresetBotoia(I18n.t("mov.view.preset.all"), () -> aplikatuPreset(mota, txtHasi, txtAma, null, null)));
+        java.util.List<JButton> taldea = new java.util.ArrayList<>();
+        p.add(sortuPresetBotoia(I18n.t("mov.view.preset.today"), taldea, false, () -> aplikatuPreset(mota, txtHasi, txtAma, LocalDate.now(), LocalDate.now())));
+        p.add(sortuPresetBotoia(I18n.t("mov.view.preset.7d"), taldea, false, () -> aplikatuPreset(mota, txtHasi, txtAma, LocalDate.now().minusDays(7), LocalDate.now())));
+        p.add(sortuPresetBotoia(I18n.t("mov.view.preset.month"), taldea, false, () -> aplikatuPreset(mota, txtHasi, txtAma, LocalDate.now().withDayOfMonth(1), LocalDate.now())));
+        p.add(sortuPresetBotoia(I18n.t("mov.view.preset.year"), taldea, false, () -> aplikatuPreset(mota, txtHasi, txtAma, LocalDate.now().withDayOfYear(1), LocalDate.now())));
+        p.add(sortuPresetBotoia(I18n.t("mov.view.preset.all"), taldea, true, () -> aplikatuPreset(mota, txtHasi, txtAma, null, null)));
         return p;
     }
 
-    private JButton sortuPresetBotoia(String testua, Runnable ekintza) {
+    private JButton sortuPresetBotoia(String testua, java.util.List<JButton> taldea, boolean aktibo, Runnable ekintza) {
         JButton b = new JButton(testua);
-        UiTema.estiloaEmanTxipBotoiari(b);
-        b.addActionListener(e -> ekintza.run());
+        UiTema.estiloaEmanTxipBotoiari(b, aktibo);
+        taldea.add(b);
+        b.addActionListener(e -> {
+            for (JButton item : taldea) {
+                UiTema.estiloaEmanTxipBotoiari(item, item == b);
+            }
+            ekintza.run();
+        });
         return b;
     }
 

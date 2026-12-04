@@ -1,5 +1,6 @@
 package view;
 
+import com.formdev.flatlaf.FlatClientProperties;
 import util.I18n;
 
 import javax.swing.*;
@@ -29,6 +30,7 @@ public class DataAukeratzailea extends JDialog {
 
     public DataAukeratzailea(Window parent, JTextField targetField) {
         super(parent, I18n.t("cal.title"), ModalityType.APPLICATION_MODAL);
+        UiTema.aplikatuLeihoEstiloa(this);
         this.targetField = targetField;
         this.selectedDate = parseInitialDate(targetField != null ? targetField.getText() : null);
         this.currentMonth = YearMonth.from(this.selectedDate != null ? this.selectedDate : LocalDate.now());
@@ -206,34 +208,22 @@ public class DataAukeratzailea extends JDialog {
             btnDay.setFocusPainted(false);
             btnDay.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-            Color baseBg;
-            Color baseFg;
             if (isSelectedDay) {
-                baseBg = UiTema.primaryActionBg();
-                baseFg = Color.WHITE;
-                btnDay.setBorder(BorderFactory.createEmptyBorder());
+                UiTema.estiloaEmanBotoiari(btnDay, UiTema.primaryActionBg(), Color.WHITE);
+                btnDay.putClientProperty(FlatClientProperties.STYLE,
+                        "arc: 8; borderWidth: 0; focusWidth: 1;"
+                                + " background: " + String.format("#%02x%02x%02x", UiTema.primaryActionBg().getRed(), UiTema.primaryActionBg().getGreen(), UiTema.primaryActionBg().getBlue()) + ";"
+                                + " foreground: #ffffff;");
             } else if (isToday) {
-                baseBg = UiTema.skySoft();
-                baseFg = UiTema.skyText();
-                btnDay.setBorder(BorderFactory.createLineBorder(UiTema.SKY, 1));
+                btnDay.setBackground(UiTema.skySoft());
+                btnDay.setForeground(UiTema.skyText());
+                btnDay.putClientProperty(FlatClientProperties.STYLE,
+                        "arc: 8; borderWidth: 1; borderColor: #0284c7;");
             } else {
-                baseBg = UiTema.bgCard();
-                baseFg = UiTema.textPrimary();
-                btnDay.setBorder(BorderFactory.createEmptyBorder());
-            }
-            btnDay.setBackground(baseBg);
-            btnDay.setForeground(baseFg);
-
-            if (!isSelectedDay) {
-                btnDay.addMouseListener(new java.awt.event.MouseAdapter() {
-                    public void mouseEntered(java.awt.event.MouseEvent evt) {
-                        btnDay.setBackground(UiTema.skySoft());
-                    }
-
-                    public void mouseExited(java.awt.event.MouseEvent evt) {
-                        btnDay.setBackground(baseBg);
-                    }
-                });
+                btnDay.setBackground(UiTema.bgCard());
+                btnDay.setForeground(UiTema.textPrimary());
+                btnDay.putClientProperty(FlatClientProperties.STYLE,
+                        "arc: 8; borderWidth: 0;");
             }
 
             btnDay.addActionListener(e -> {

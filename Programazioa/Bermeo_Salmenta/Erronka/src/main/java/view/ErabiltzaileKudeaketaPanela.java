@@ -58,20 +58,22 @@ public class ErabiltzaileKudeaketaPanela extends JPanel {
 
         add(panelGoiburua, BorderLayout.NORTH);
 
-        JPanel panelZentroa = new JPanel(new BorderLayout(20, 0));
-        panelZentroa.setOpaque(false);
-        panelZentroa.add(sortuTaulaPanela(), BorderLayout.CENTER);
-        panelZentroa.add(sortuInprimakiPanela(), BorderLayout.EAST);
+        JSplitPane splitZentroa = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, sortuTaulaPanela(), sortuInprimakiPanela());
+        splitZentroa.setResizeWeight(0.68);
+        splitZentroa.setDividerSize(10);
+        splitZentroa.setBorder(null);
+        splitZentroa.setOpaque(false);
+        splitZentroa.setContinuousLayout(true);
 
-        add(panelZentroa, BorderLayout.CENTER);
+        add(splitZentroa, BorderLayout.CENTER);
 
         JPanel panelOina = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         panelOina.setOpaque(false);
 
-        btnAtzera = new JButton(I18n.t("app.back"), UiTema.sortuIkonoa(UiTema.Ikonoa.ITZULI, 15, Color.WHITE));
-        UiTema.estiloaEmanBotoiari(btnAtzera, UiTema.BTN_SECONDARY, Color.WHITE);
+        btnAtzera = new JButton(I18n.t("app.back"), UiTema.sortuIkonoa(UiTema.Ikonoa.ITZULI, 15, UiTema.textPrimary()));
+        UiTema.estiloaEmanBotoiSekundarioari(btnAtzera);
         btnAtzera.setIconTextGap(8);
-        btnAtzera.setPreferredSize(new Dimension(160, 40));
+        btnAtzera.setPreferredSize(new Dimension(150, 38));
         panelOina.add(btnAtzera);
 
         add(panelOina, BorderLayout.SOUTH);
@@ -109,11 +111,9 @@ public class ErabiltzaileKudeaketaPanela extends JPanel {
         };
 
         taulaErabiltzaileak = new JTable(taulaEredua);
-        UiTema.estiloaEmanTaulari(taulaErabiltzaileak, -1, -1, -1);
+        UiTema.estiloaEmanTaulari(taulaErabiltzaileak, -1, -1, -1, 4);
 
-        JScrollPane scrollPane = new JScrollPane(taulaErabiltzaileak);
-        scrollPane.setBorder(BorderFactory.createLineBorder(UiTema.borderLight()));
-        scrollPane.getViewport().setBackground(UiTema.bgCard());
+        JScrollPane scrollPane = UiTema.sortuTaulaScroll(taulaErabiltzaileak, I18n.t("table.empty.users"));
 
         p.add(scrollPane, BorderLayout.CENTER);
         return p;

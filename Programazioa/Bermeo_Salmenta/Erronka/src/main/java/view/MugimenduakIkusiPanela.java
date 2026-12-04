@@ -53,7 +53,7 @@ public class MugimenduakIkusiPanela extends JPanel {
         UiTema.TxartelPanela panelFiltroak = new UiTema.TxartelPanela(new BorderLayout(0, 6), 12);
         panelFiltroak.setBorder(new EmptyBorder(8, 12, 8, 12));
 
-        JPanel rowMain = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
+        JPanel rowMain = new JPanel(new UiTema.WrapLayout(FlowLayout.LEFT, 10, 6));
         rowMain.setOpaque(false);
 
         txtBilatu = new JTextField(14);
@@ -116,10 +116,16 @@ public class MugimenduakIkusiPanela extends JPanel {
         lblPreset.setForeground(UiTema.textMuted());
         rowPresets.add(lblPreset);
 
-        rowPresets.add(sortuPresetBotoia(I18n.t("mov.view.preset.today"), () -> ezarriDataPreset(LocalDate.now(), LocalDate.now())));
-        rowPresets.add(sortuPresetBotoia(I18n.t("mov.view.preset.7d"), () -> ezarriDataPreset(LocalDate.now().minusDays(7), LocalDate.now())));
-        rowPresets.add(sortuPresetBotoia(I18n.t("mov.view.preset.month"), () -> ezarriDataPreset(LocalDate.now().withDayOfMonth(1), LocalDate.now())));
-        rowPresets.add(sortuPresetBotoia(I18n.t("mov.view.preset.all"), () -> ezarriDataPreset(null, null)));
+        java.util.List<JButton> presetBotoiak = new ArrayList<>();
+        JButton pToday = sortuPresetBotoia(I18n.t("mov.view.preset.today"), presetBotoiak, () -> ezarriDataPreset(LocalDate.now(), LocalDate.now()));
+        JButton p7d = sortuPresetBotoia(I18n.t("mov.view.preset.7d"), presetBotoiak, () -> ezarriDataPreset(LocalDate.now().minusDays(7), LocalDate.now()));
+        JButton pMonth = sortuPresetBotoia(I18n.t("mov.view.preset.month"), presetBotoiak, () -> ezarriDataPreset(LocalDate.now().withDayOfMonth(1), LocalDate.now()));
+        JButton pAll = sortuPresetBotoia(I18n.t("mov.view.preset.all"), presetBotoiak, () -> ezarriDataPreset(null, null));
+        UiTema.estiloaEmanTxipBotoiari(pAll, true);
+        rowPresets.add(pToday);
+        rowPresets.add(p7d);
+        rowPresets.add(pMonth);
+        rowPresets.add(pAll);
 
         panelFiltroak.add(rowMain, BorderLayout.NORTH);
         panelFiltroak.add(rowPresets, BorderLayout.SOUTH);
@@ -132,10 +138,10 @@ public class MugimenduakIkusiPanela extends JPanel {
         JPanel panelOina = new JPanel(new BorderLayout(12, 0));
         panelOina.setOpaque(false);
 
-        btnAtzera = new JButton(I18n.t("app.back"), UiTema.sortuIkonoa(UiTema.Ikonoa.ITZULI, 15, Color.WHITE));
-        UiTema.estiloaEmanBotoiari(btnAtzera, UiTema.BTN_SECONDARY, Color.WHITE);
+        btnAtzera = new JButton(I18n.t("app.back"), UiTema.sortuIkonoa(UiTema.Ikonoa.ITZULI, 15, UiTema.textPrimary()));
+        UiTema.estiloaEmanBotoiSekundarioari(btnAtzera);
         btnAtzera.setIconTextGap(8);
-        btnAtzera.setPreferredSize(new Dimension(160, 40));
+        btnAtzera.setPreferredSize(new Dimension(150, 38));
         panelOina.add(btnAtzera, BorderLayout.WEST);
 
         btnEsportatuExcel = new JButton(I18n.t("art.search.btn.excel"), UiTema.sortuIkonoa(UiTema.Ikonoa.EXCEL, 15, Color.WHITE));
@@ -147,10 +153,16 @@ public class MugimenduakIkusiPanela extends JPanel {
         add(panelOina, BorderLayout.SOUTH);
     }
 
-    private JButton sortuPresetBotoia(String testua, Runnable ekintza) {
+    private JButton sortuPresetBotoia(String testua, java.util.List<JButton> taldea, Runnable ekintza) {
         JButton b = new JButton(testua);
-        UiTema.estiloaEmanTxipBotoiari(b);
-        b.addActionListener(e -> ekintza.run());
+        UiTema.estiloaEmanTxipBotoiari(b, false);
+        taldea.add(b);
+        b.addActionListener(e -> {
+            for (JButton item : taldea) {
+                UiTema.estiloaEmanTxipBotoiari(item, item == b);
+            }
+            ekintza.run();
+        });
         return b;
     }
 
@@ -198,9 +210,7 @@ public class MugimenduakIkusiPanela extends JPanel {
         taulaMugimenduak = new JTable(taulaEredua);
         UiTema.estiloaEmanTaulari(taulaMugimenduak, -1, -1, 7);
 
-        JScrollPane scrollPane = new JScrollPane(taulaMugimenduak);
-        scrollPane.setBorder(BorderFactory.createLineBorder(UiTema.borderLight()));
-        scrollPane.getViewport().setBackground(UiTema.bgCard());
+        JScrollPane scrollPane = UiTema.sortuTaulaScroll(taulaMugimenduak, I18n.t("table.empty.movements"));
 
         p.add(scrollPane, BorderLayout.CENTER);
         return p;

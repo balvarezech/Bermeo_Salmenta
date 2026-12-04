@@ -332,4 +332,89 @@ class UiOsagaiakTest {
         assertTrue(barneAltuera >= fontAltuera,
                 "Barne altuera (" + barneAltuera + ") letra-tipoaren altuera (" + fontAltuera + ") baino txikiagoa da");
     }
+
+    @Test
+    void hobekuntzaProfesionalakUiTest() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            // 1. Aplikazio ikonoak (16, 32, 64)
+            List<Image> ikonoak = UiTema.sortuAppIkonoak();
+            assertEquals(3, ikonoak.size());
+
+            // 2. TxartelPanela azentu-marrarekin eta paint
+            UiTema.TxartelPanela card = new UiTema.TxartelPanela();
+            card.setAccentColor(UiTema.SKY);
+            card.setSize(220, 110);
+            card.doLayout();
+            BufferedImage img = new BufferedImage(220, 110, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g2 = img.createGraphics();
+            card.paint(g2);
+            g2.dispose();
+
+            // 3. WrapLayout lerro anitzetan altuera handitzen duela
+            JPanel wrap = new JPanel(new UiTema.WrapLayout(FlowLayout.LEFT, 8, 6));
+            for (int i = 0; i < 6; i++) {
+                JButton b = new JButton("Botoi " + i);
+                b.setPreferredSize(new Dimension(110, 34));
+                wrap.add(b);
+            }
+            wrap.setSize(300, 200);
+            Dimension pref = wrap.getLayout().preferredLayoutSize(wrap);
+            assertTrue(pref.height >= 70, "WrapLayout altuera: " + pref.height);
+
+            // 4. TPV eskudiru azkarreko botoiak
+            SalmentaBerriaPanela pos = new SalmentaBerriaPanela();
+            pos.eguneratuOrgaLaburpena(18.50, 2);
+            assertNotNull(pos.getBtnEskudiruZehatza());
+            pos.getBtnEskudiruZehatza().doClick();
+            assertEquals("18.50", pos.getTxtJasotakoa().getText());
+            assertTrue(pos.getLblItzultzekoa().getText().contains("0.00"));
+
+            // 5. KomandoPaletaElkarrizketa iragazkia
+            List<KomandoPaletaElkarrizketa.KomandoAukera> cmds = Arrays.asList(
+                    new KomandoPaletaElkarrizketa.KomandoAukera("Hasiera", "Nabigazioa", "F1", UiTema.Ikonoa.HASIERA, null),
+                    new KomandoPaletaElkarrizketa.KomandoAukera("Txostenak", "Nabigazioa", "", UiTema.Ikonoa.TXOSTENAK, null)
+            );
+            KomandoPaletaElkarrizketa paleta = new KomandoPaletaElkarrizketa(null, cmds);
+            try {
+                assertEquals(2, paleta.getListModel().getSize());
+                paleta.iragazi("Txost");
+                assertEquals(1, paleta.getListModel().getSize());
+                assertEquals("Txostenak", paleta.getListModel().getElementAt(0).getIzena());
+            } finally {
+                paleta.dispose();
+            }
+
+            // 6. LoginIkuspegia 880x560 (hero ikusgai) vs 520x690 (hero ezkutatuta)
+            LoginIkuspegia login = new LoginIkuspegia();
+            try {
+                login.addNotify();
+                login.setSize(880, 560);
+                login.validate();
+                login.doLayout();
+                assertTrue(login.getHeroPanel().isVisible());
+
+                login.setSize(520, 690);
+                login.validate();
+                login.doLayout();
+                assertFalse(login.getHeroPanel().isVisible());
+            } finally {
+                login.dispose();
+            }
+
+            // 7. AdminIkuspegia & SalmentaIkuspegia toast, status bar eta dispose
+            AdminIkuspegia admin = new AdminIkuspegia();
+            SalmentaIkuspegia seller = new SalmentaIkuspegia();
+            try {
+                admin.setSize(1200, 800);
+                admin.ezarriKonexioEgoera(false);
+                admin.erakutsiEgoera("Proba mezua", false);
+                seller.setSize(1200, 800);
+                seller.ezarriKonexioEgoera(true);
+                seller.erakutsiEgoera("Errore proba", true);
+            } finally {
+                admin.dispose();
+                seller.dispose();
+            }
+        });
+    }
 }

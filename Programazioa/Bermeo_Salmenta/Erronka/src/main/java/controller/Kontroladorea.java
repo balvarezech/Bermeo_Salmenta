@@ -1757,6 +1757,7 @@ public class Kontroladorea {
     private void irekiItxaronekoSalmentakElkarrizketa() {
         Window owner = SwingUtilities.getWindowAncestor(salmentaBerriaPanela);
         JDialog dialog = new JDialog(owner, I18n.t("pos.hold.dialog.title"), Dialog.ModalityType.APPLICATION_MODAL);
+        UiTema.aplikatuLeihoEstiloa(dialog);
         dialog.setSize(760, 520);
         dialog.setLocationRelativeTo(salmentaBerriaPanela);
         dialog.setLayout(new BorderLayout(12, 12));

@@ -34,7 +34,7 @@ public class SalmentaBerriaPanela extends JPanel {
     private JSpinner spKantitatea;
     private JTextField txtData;
     private JButton btnGehituOrgara, btnHanditu, btnGutxitu, btnKenduLerroa, btnGarbituOrga,
-            btnUtziItxaronean, btnItxaronekoak, btnBukatuSalmenta, btnAtzera;
+            btnUtziItxaronean, btnItxaronekoak, btnBukatuSalmenta, btnAtzera, btnEskudiruZehatza;
     private JLabel lblTotala, lblOrgaKopurua, lblItzultzekoa, lblItxaronekoTxapa;
     private JTextField txtJasotakoa;
     private JTable taulaOrga;
@@ -118,10 +118,10 @@ public class SalmentaBerriaPanela extends JPanel {
         JPanel panelOina = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         panelOina.setOpaque(false);
 
-        btnAtzera = new JButton(I18n.t("app.back"), UiTema.sortuIkonoa(UiTema.Ikonoa.ITZULI, 15, Color.WHITE));
-        UiTema.estiloaEmanBotoiari(btnAtzera, UiTema.BTN_SECONDARY, Color.WHITE);
+        btnAtzera = new JButton(I18n.t("app.back"), UiTema.sortuIkonoa(UiTema.Ikonoa.ITZULI, 15, UiTema.textPrimary()));
+        UiTema.estiloaEmanBotoiSekundarioari(btnAtzera);
         btnAtzera.setIconTextGap(8);
-        btnAtzera.setPreferredSize(new Dimension(160, 40));
+        btnAtzera.setPreferredSize(new Dimension(150, 38));
         panelOina.add(btnAtzera);
 
         add(panelOina, BorderLayout.SOUTH);
@@ -233,9 +233,7 @@ public class SalmentaBerriaPanela extends JPanel {
             }
         });
 
-        JScrollPane scrollKat = new JScrollPane(taulaKatalogoa);
-        scrollKat.setBorder(BorderFactory.createLineBorder(UiTema.borderLight()));
-        scrollKat.getViewport().setBackground(UiTema.bgCard());
+        JScrollPane scrollKat = UiTema.sortuTaulaScroll(taulaKatalogoa, I18n.t("table.empty.catalog"));
         card.add(scrollKat, BorderLayout.CENTER);
 
         JPanel bottom = new JPanel(new BorderLayout(10, 8));
@@ -321,9 +319,7 @@ public class SalmentaBerriaPanela extends JPanel {
             eguneratuBotoienEgoerak();
         });
 
-        JScrollPane scrollOrga = new JScrollPane(taulaOrga);
-        scrollOrga.setBorder(BorderFactory.createLineBorder(UiTema.borderLight()));
-        scrollOrga.getViewport().setBackground(UiTema.bgCard());
+        JScrollPane scrollOrga = UiTema.sortuTaulaScroll(taulaOrga, I18n.t("table.empty.cart"));
         card.add(scrollOrga, BorderLayout.CENTER);
 
         JPanel bottom = new JPanel();
@@ -370,7 +366,7 @@ public class SalmentaBerriaPanela extends JPanel {
         ));
         summaryBox.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JPanel cashPanel = new JPanel(new BorderLayout(8, 4));
+        JPanel cashPanel = new JPanel(new BorderLayout(8, 6));
         cashPanel.setOpaque(false);
 
         JPanel cashInputs = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
@@ -380,7 +376,7 @@ public class SalmentaBerriaPanela extends JPanel {
         lblJasota.setForeground(UiTema.textPrimary());
         txtJasotakoa = new JTextField(8);
         UiTema.estiloaEmanTestuEremuari(txtJasotakoa, I18n.t("pos.cart.cash.ph"), true);
-        txtJasotakoa.setPreferredSize(new Dimension(115, 32));
+        txtJasotakoa.setPreferredSize(new Dimension(110, 32));
         txtJasotakoa.getDocument().addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent e) { kalkulatuItzultzekoa(); }
             public void removeUpdate(DocumentEvent e) { kalkulatuItzultzekoa(); }
@@ -388,6 +384,15 @@ public class SalmentaBerriaPanela extends JPanel {
         });
         cashInputs.add(lblJasota);
         cashInputs.add(txtJasotakoa);
+
+        btnEskudiruZehatza = sortuEskudiruTxipa(I18n.t("pos.cash.exact"), () -> {
+            txtJasotakoa.setText(String.format(Locale.US, "%.2f", Math.max(0.0, unekoaTotala)));
+        });
+        cashInputs.add(btnEskudiruZehatza);
+        cashInputs.add(sortuEskudiruTxipa("+5\u20AC", () -> gehituEskudirua(5.0)));
+        cashInputs.add(sortuEskudiruTxipa("+10\u20AC", () -> gehituEskudirua(10.0)));
+        cashInputs.add(sortuEskudiruTxipa("+20\u20AC", () -> gehituEskudirua(20.0)));
+        cashInputs.add(sortuEskudiruTxipa("+50\u20AC", () -> gehituEskudirua(50.0)));
 
         lblItzultzekoa = new JLabel(I18n.t("pos.cart.change.empty"));
         lblItzultzekoa.setFont(new Font("Segoe UI", Font.BOLD, 13));
@@ -398,7 +403,7 @@ public class SalmentaBerriaPanela extends JPanel {
         summaryBox.add(cashPanel, BorderLayout.WEST);
 
         lblTotala = new JLabel(I18n.tf("pos.cart.total", 0.0), SwingConstants.RIGHT);
-        lblTotala.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        lblTotala.setFont(new Font("Segoe UI", Font.BOLD, 26));
         lblTotala.setForeground(UiTema.textHeading());
         summaryBox.add(lblTotala, BorderLayout.EAST);
 
@@ -654,6 +659,28 @@ public class SalmentaBerriaPanela extends JPanel {
         eguneratuOrgaLaburpena(totala, unitateak);
     }
 
+    private JButton sortuEskudiruTxipa(String testua, Runnable ekintza) {
+        JButton b = new JButton(testua);
+        UiTema.estiloaEmanTxipBotoiari(b);
+        b.addActionListener(e -> ekintza.run());
+        return b;
+    }
+
+    private void gehituEskudirua(double gehikuntza) {
+        double unekoa = 0.0;
+        if (txtJasotakoa != null) {
+            String raw = txtJasotakoa.getText().trim().replace("\u20AC", "").replace(",", ".");
+            if (!raw.isEmpty()) {
+                try {
+                    unekoa = Math.max(0.0, Double.parseDouble(raw));
+                } catch (NumberFormatException ignored) {
+                    unekoa = 0.0;
+                }
+            }
+            txtJasotakoa.setText(String.format(Locale.US, "%.2f", unekoa + gehikuntza));
+        }
+    }
+
     private void kalkulatuItzultzekoa() {
         if (txtJasotakoa == null || lblItzultzekoa == null) return;
         String raw = txtJasotakoa.getText().trim().replace("\u20AC", "").replace(",", ".");
@@ -699,4 +726,5 @@ public class SalmentaBerriaPanela extends JPanel {
     public JLabel getLblOrgaKopurua() { return lblOrgaKopurua; }
     public JTextField getTxtJasotakoa() { return txtJasotakoa; }
     public JLabel getLblItzultzekoa() { return lblItzultzekoa; }
+    JButton getBtnEskudiruZehatza() { return btnEskudiruZehatza; }
 }

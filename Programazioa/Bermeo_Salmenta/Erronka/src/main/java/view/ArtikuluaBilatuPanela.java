@@ -52,7 +52,7 @@ public class ArtikuluaBilatuPanela extends JPanel {
         JPanel panelZentroa = new JPanel(new BorderLayout(0, 14));
         panelZentroa.setOpaque(false);
 
-        UiTema.TxartelPanela panelFiltroak = new UiTema.TxartelPanela(new FlowLayout(FlowLayout.LEFT, 10, 10), 12);
+        UiTema.TxartelPanela panelFiltroak = new UiTema.TxartelPanela(new UiTema.WrapLayout(FlowLayout.LEFT, 10, 6), 12);
         panelFiltroak.setBorder(new EmptyBorder(6, 10, 6, 10));
 
         txtBilatu = sortuTestuEremua(16);
@@ -114,10 +114,10 @@ public class ArtikuluaBilatuPanela extends JPanel {
         JPanel leftActions = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         leftActions.setOpaque(false);
 
-        btnAtzera = new JButton(I18n.t("app.back"), UiTema.sortuIkonoa(UiTema.Ikonoa.ITZULI, 15, Color.WHITE));
-        UiTema.estiloaEmanBotoiari(btnAtzera, UiTema.BTN_SECONDARY, Color.WHITE);
+        btnAtzera = new JButton(I18n.t("app.back"), UiTema.sortuIkonoa(UiTema.Ikonoa.ITZULI, 15, UiTema.textPrimary()));
+        UiTema.estiloaEmanBotoiSekundarioari(btnAtzera);
         btnAtzera.setIconTextGap(8);
-        btnAtzera.setPreferredSize(new Dimension(150, 40));
+        btnAtzera.setPreferredSize(new Dimension(150, 38));
         leftActions.add(btnAtzera);
 
         btnEditatuHautatua = new JButton(I18n.t("art.search.btn.edit"), UiTema.sortuIkonoa(UiTema.Ikonoa.EDITATU, 14, Color.WHITE));
@@ -211,9 +211,7 @@ public class ArtikuluaBilatuPanela extends JPanel {
             }
         });
 
-        JScrollPane scrollPane = new JScrollPane(taulaArtikuluak);
-        scrollPane.setBorder(BorderFactory.createLineBorder(UiTema.borderLight()));
-        scrollPane.getViewport().setBackground(UiTema.bgCard());
+        JScrollPane scrollPane = UiTema.sortuTaulaScroll(taulaArtikuluak, I18n.t("table.empty.articles"));
 
         p.add(scrollPane, BorderLayout.CENTER);
         return p;

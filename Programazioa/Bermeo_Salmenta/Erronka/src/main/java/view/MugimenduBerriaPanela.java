@@ -61,6 +61,9 @@ public class MugimenduBerriaPanela extends JPanel {
         card.add(lblSubtitulo);
         card.add(Box.createRigidArea(new Dimension(0, 18)));
 
+        card.add(sortuAtalGoiburua(I18n.t("mov.new.sec.article")));
+        card.add(Box.createRigidArea(new Dimension(0, 8)));
+
         // Bilaketa + Aurkibidea botoia
         JPanel bilaketaRow = new JPanel(new BorderLayout(8, 0));
         bilaketaRow.setOpaque(false);
@@ -88,6 +91,8 @@ public class MugimenduBerriaPanela extends JPanel {
         cbProduktua.addActionListener(e -> eguneratuStockInfo());
         card.add(sortuEremua(I18n.t("mov.new.selected.label"), cbProduktua));
         card.add(Box.createRigidArea(new Dimension(0, 10)));
+        card.add(sortuAtalGoiburua(I18n.t("mov.new.sec.details")));
+        card.add(Box.createRigidArea(new Dimension(0, 8)));
 
         JPanel motaRow = new JPanel(new GridLayout(1, 2, 12, 0));
         motaRow.setOpaque(false);
@@ -193,10 +198,10 @@ public class MugimenduBerriaPanela extends JPanel {
         JPanel panelOina = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         panelOina.setOpaque(false);
 
-        btnAtzera = new JButton(I18n.t("app.back"), UiTema.sortuIkonoa(UiTema.Ikonoa.ITZULI, 15, Color.WHITE));
-        UiTema.estiloaEmanBotoiari(btnAtzera, UiTema.BTN_SECONDARY, Color.WHITE);
+        btnAtzera = new JButton(I18n.t("app.back"), UiTema.sortuIkonoa(UiTema.Ikonoa.ITZULI, 15, UiTema.textPrimary()));
+        UiTema.estiloaEmanBotoiSekundarioari(btnAtzera);
         btnAtzera.setIconTextGap(8);
-        btnAtzera.setPreferredSize(new Dimension(160, 40));
+        btnAtzera.setPreferredSize(new Dimension(150, 38));
         panelOina.add(btnAtzera);
 
         add(panelOina, BorderLayout.SOUTH);
@@ -207,21 +212,29 @@ public class MugimenduBerriaPanela extends JPanel {
 
     private void eguneratuMotaBotoiak() {
         boolean sarrera = btnMotaSarrera.isSelected();
-        if (sarrera) {
-            btnMotaSarrera.setBackground(UiTema.EMERALD_DARK);
-            btnMotaSarrera.setForeground(Color.WHITE);
-            btnMotaSarrera.setFont(new Font("Segoe UI", Font.BOLD, 13));
-            btnMotaIrteera.setBackground(UiTema.surfaceMuted());
-            btnMotaIrteera.setForeground(UiTema.textMuted());
-            btnMotaIrteera.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        } else {
-            btnMotaSarrera.setBackground(UiTema.surfaceMuted());
-            btnMotaSarrera.setForeground(UiTema.textMuted());
-            btnMotaSarrera.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-            btnMotaIrteera.setBackground(UiTema.DANGER);
-            btnMotaIrteera.setForeground(Color.WHITE);
-            btnMotaIrteera.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        }
+        UiTema.estiloaEmanToggleBotoiari(btnMotaSarrera, sarrera, UiTema.EMERALD_DARK);
+        UiTema.estiloaEmanToggleBotoiari(btnMotaIrteera, !sarrera, UiTema.DANGER);
+    }
+
+    private JPanel sortuAtalGoiburua(String titulua) {
+        JPanel p = new JPanel(new BorderLayout(10, 0));
+        p.setOpaque(false);
+        p.setAlignmentX(Component.LEFT_ALIGNMENT);
+        p.setMaximumSize(new Dimension(640, 22));
+        JLabel l = new JLabel(titulua);
+        l.setFont(new Font("Segoe UI", Font.BOLD, 10));
+        l.setForeground(UiTema.textMuted());
+        p.add(l, BorderLayout.WEST);
+        JSeparator sep = new JSeparator();
+        sep.setForeground(UiTema.borderLight());
+        JPanel sepWrap = new JPanel(new GridBagLayout());
+        sepWrap.setOpaque(false);
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1.0;
+        sepWrap.add(sep, gbc);
+        p.add(sepWrap, BorderLayout.CENTER);
+        return p;
     }
 
     private JPanel sortuEremua(String titulua, JComponent campo) {
@@ -357,6 +370,7 @@ public class MugimenduBerriaPanela extends JPanel {
     private void irekiAurkibidea() {
         Window owner = SwingUtilities.getWindowAncestor(this);
         JDialog dialog = new JDialog(owner, I18n.t("mov.new.index.title"), Dialog.ModalityType.APPLICATION_MODAL);
+        UiTema.aplikatuLeihoEstiloa(dialog);
         dialog.setSize(800, 500);
         dialog.setLocationRelativeTo(this);
         dialog.setLayout(new BorderLayout(10, 10));
@@ -434,9 +448,11 @@ public class MugimenduBerriaPanela extends JPanel {
             }
         });
 
-        JScrollPane scroll = new JScrollPane(taula);
-        scroll.setBorder(new EmptyBorder(0, 16, 0, 16));
-        scroll.getViewport().setBackground(UiTema.bgCard());
+        JScrollPane scroll = UiTema.sortuTaulaScroll(taula, I18n.t("table.empty.catalog"));
+        scroll.setBorder(BorderFactory.createCompoundBorder(
+                new EmptyBorder(0, 16, 0, 16),
+                BorderFactory.createLineBorder(UiTema.borderLight())
+        ));
         dialog.add(scroll, BorderLayout.CENTER);
 
         JPanel bottom = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 10));

@@ -7,9 +7,11 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.awt.event.ActionEvent;
+import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
@@ -20,9 +22,9 @@ public class AdminIkuspegia extends JFrame {
     private JPanel panelMenuHasi;
     private JLabel dashboardTitle;
     private JLabel lblAzpitituluGoiburua;
-    private JLabel lblEgoeraMezua;
     private JLabel lblKargatzen;
-    private Timer egoeraTimer;
+    private JLabel lblStatusDb;
+    private Timer erlojuTimer;
     private JLabel lblLogo;
     private JLabel lblOngiEtorri;
     private JLabel lblAdminKategoria;
@@ -42,7 +44,7 @@ public class AdminIkuspegia extends JFrame {
 
     private JButton btnHasiera, btnArtikuluBerria, btnAldaketa, btnMugimenduakIkusi,
             btnMugimenduBerria, btnArtikuluaBilatu, btnInprimatu, btnErabiltzaileak, btnIrten;
-    private JButton btnEguneratuDashboard, btnGoiburukoEkintza, btnGaia, btnHizkuntza, btnProfila;
+    private JButton btnEguneratuDashboard, btnGoiburukoEkintza, btnGaia, btnHizkuntza, btnProfila, btnKomandoak;
 
     private JComboBox<String> cbDenboraEpea;
     private DefaultListModel<String> salduenakEredua;
@@ -52,6 +54,7 @@ public class AdminIkuspegia extends JFrame {
     private Runnable onKpiStockAbisuakKlik;
 
     public AdminIkuspegia() {
+        UiTema.aplikatuLeihoEstiloa(this);
         btnIrten = new JButton();
         btnIrten.setVisible(false);
         osagaiakHasieratu();
@@ -85,8 +88,14 @@ public class AdminIkuspegia extends JFrame {
         panelEdukia.add(panelMenuHasi, "MENUA");
 
         panelZentroa.add(panelEdukia, BorderLayout.CENTER);
-        panelNagusia.add(panelZentroa, BorderLayout.CENTER);
 
+        JLabel[] dbOut = new JLabel[1];
+        Timer[] timerOut = new Timer[1];
+        panelZentroa.add(UiTema.sortuEgoeraBarra(I18n.t("status.shortcuts.admin"), dbOut, timerOut), BorderLayout.SOUTH);
+        lblStatusDb = dbOut[0];
+        erlojuTimer = timerOut[0];
+
+        panelNagusia.add(panelZentroa, BorderLayout.CENTER);
         add(panelNagusia);
     }
 
@@ -98,38 +107,38 @@ public class AdminIkuspegia extends JFrame {
         sidebar.setPreferredSize(new Dimension(270, 0));
         sidebar.setMinimumSize(new Dimension(270, 0));
         sidebar.setMaximumSize(new Dimension(270, Integer.MAX_VALUE));
-        sidebar.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, new Color(0, 0, 0, 50)));
+        sidebar.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, new Color(255, 255, 255, 18)));
 
-        JPanel logoPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 16));
+        JPanel logoPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 14));
         logoPanel.setBackground(sidebarBg);
         logoPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        logoPanel.setMaximumSize(new Dimension(270, 122));
+        logoPanel.setMaximumSize(new Dimension(270, 118));
 
         lblLogo = new JLabel();
         lblLogo.setCursor(new Cursor(Cursor.HAND_CURSOR));
         lblLogo.setToolTipText(I18n.t("admin.logo.tooltip"));
-        ImageIcon logo = UiTema.kargatuLogoa(214, 78);
+        ImageIcon logo = UiTema.kargatuLogoa(206, 74);
         if (logo != null) {
             lblLogo.setIcon(logo);
         } else {
             lblLogo.setText(I18n.t("login.logo.fallback"));
-            lblLogo.setFont(new Font("Segoe UI", Font.BOLD, 18));
-            lblLogo.setForeground(Color.WHITE);
+            lblLogo.setFont(new Font("Segoe UI", Font.BOLD, 16));
+            lblLogo.setForeground(UiTema.NAVY);
         }
-        logoPanel.add(UiTema.bilduLogoa(lblLogo));
+        logoPanel.add(UiTema.bilduLogoa(lblLogo, true));
 
         sidebar.add(logoPanel);
         sidebar.add(Box.createRigidArea(new Dimension(0, 4)));
 
-        btnHasiera = sortuSidebarBotoia(I18n.t("admin.menu.home"), UiTema.Ikonoa.HASIERA);
+        btnHasiera = sortuSidebarBotoia(I18n.t("admin.menu.home"), UiTema.Ikonoa.HASIERA, "F1");
         btnHasiera.putClientProperty("active", true);
-        btnArtikuluBerria = sortuSidebarBotoia(I18n.t("admin.menu.new.article"), UiTema.Ikonoa.GEHITU);
-        btnAldaketa = sortuSidebarBotoia(I18n.t("admin.menu.edit.article"), UiTema.Ikonoa.EDITATU);
-        btnArtikuluaBilatu = sortuSidebarBotoia(I18n.t("admin.menu.search.article"), UiTema.Ikonoa.BILATU);
-        btnMugimenduakIkusi = sortuSidebarBotoia(I18n.t("admin.menu.movements"), UiTema.Ikonoa.MUGIMENDUAK);
-        btnMugimenduBerria = sortuSidebarBotoia(I18n.t("admin.menu.new.movement"), UiTema.Ikonoa.MUGIMENDU_BERRIA);
-        btnInprimatu = sortuSidebarBotoia(I18n.t("admin.menu.reports"), UiTema.Ikonoa.TXOSTENAK);
-        btnErabiltzaileak = sortuSidebarBotoia(I18n.t("admin.menu.users"), UiTema.Ikonoa.ERABILTZAILEAK);
+        btnArtikuluBerria = sortuSidebarBotoia(I18n.t("admin.menu.new.article"), UiTema.Ikonoa.GEHITU, "F2");
+        btnAldaketa = sortuSidebarBotoia(I18n.t("admin.menu.edit.article"), UiTema.Ikonoa.EDITATU, null);
+        btnArtikuluaBilatu = sortuSidebarBotoia(I18n.t("admin.menu.search.article"), UiTema.Ikonoa.BILATU, "F3");
+        btnMugimenduakIkusi = sortuSidebarBotoia(I18n.t("admin.menu.movements"), UiTema.Ikonoa.MUGIMENDUAK, null);
+        btnMugimenduBerria = sortuSidebarBotoia(I18n.t("admin.menu.new.movement"), UiTema.Ikonoa.MUGIMENDU_BERRIA, null);
+        btnInprimatu = sortuSidebarBotoia(I18n.t("admin.menu.reports"), UiTema.Ikonoa.TXOSTENAK, null);
+        btnErabiltzaileak = sortuSidebarBotoia(I18n.t("admin.menu.users"), UiTema.Ikonoa.ERABILTZAILEAK, null);
 
         sidebar.add(btnHasiera);
         sidebar.add(Box.createRigidArea(new Dimension(0, 12)));
@@ -154,7 +163,7 @@ public class AdminIkuspegia extends JFrame {
         JPanel userFooter = new JPanel(new BorderLayout(0, 10));
         userFooter.setBackground(sidebarBg);
         userFooter.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(255, 255, 255, 30)),
+                BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(255, 255, 255, 28)),
                 new EmptyBorder(14, 16, 16, 16)
         ));
         userFooter.setMinimumSize(new Dimension(270, 118));
@@ -170,10 +179,12 @@ public class AdminIkuspegia extends JFrame {
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(UiTema.SKY_BRIGHT);
+                g2.setColor(new Color(56, 189, 248, 55));
                 g2.fillOval(0, 0, getWidth(), getHeight());
+                g2.setColor(UiTema.SKY);
+                g2.fillOval(2, 2, getWidth() - 4, getHeight() - 4);
                 g2.setColor(Color.WHITE);
-                g2.setFont(new Font("Segoe UI", Font.BOLD, 17));
+                g2.setFont(new Font("Segoe UI", Font.BOLD, 16));
                 FontMetrics fm = g2.getFontMetrics();
                 g2.drawString(avatarHizkia, (getWidth() - fm.stringWidth(avatarHizkia)) / 2,
                         (getHeight() - fm.getHeight()) / 2 + fm.getAscent());
@@ -220,20 +231,20 @@ public class AdminIkuspegia extends JFrame {
 
     private JLabel gehituKategoriaMenuari(JPanel sidebar, String testua) {
         JLabel label = new JLabel(testua);
-        label.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        label.setFont(new Font("Segoe UI", Font.BOLD, 10));
         label.setForeground(UiTema.SLATE_MUTED);
         label.setBorder(new EmptyBorder(4, 22, 4, 20));
 
         JPanel p = new JPanel(new BorderLayout());
         p.setBackground(UiTema.sidebarBg());
-        p.setMaximumSize(new Dimension(270, 24));
+        p.setMaximumSize(new Dimension(270, 22));
         p.setAlignmentX(Component.LEFT_ALIGNMENT);
         p.add(label, BorderLayout.WEST);
         sidebar.add(p);
         return label;
     }
 
-    private JButton sortuSidebarBotoia(String testua, UiTema.Ikonoa ikonoa) {
+    private JButton sortuSidebarBotoia(String testua, UiTema.Ikonoa ikonoa, String lasterbidea) {
         Icon iconNormal = UiTema.sortuIkonoa(ikonoa, 16, UiTema.SLATE_MUTED);
         Icon iconAktibo = UiTema.sortuIkonoa(ikonoa, 16, UiTema.SKY_BRIGHT);
         Color sidebarBg = UiTema.sidebarBg();
@@ -244,31 +255,51 @@ public class AdminIkuspegia extends JFrame {
             protected void paintComponent(Graphics g) {
                 boolean active = Boolean.TRUE.equals(getClientProperty("active"));
                 boolean hover = getModel().isRollover();
-                g.setColor(active ? UiTema.SIDEBAR_ACTIVE : (hover ? sidebarHover : sidebarBg));
-                g.fillRect(0, 0, getWidth(), getHeight());
+
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(sidebarBg);
+                g2.fillRect(0, 0, getWidth(), getHeight());
 
                 if (active || hover) {
-                    g.setColor(UiTema.SKY_BRIGHT);
-                    g.fillRect(0, 0, 4, getHeight());
+                    g2.setColor(active ? UiTema.SIDEBAR_ACTIVE : sidebarHover);
+                    g2.fillRoundRect(10, 2, getWidth() - 20, getHeight() - 4, 10, 10);
+                    if (active) {
+                        g2.setColor(UiTema.SKY_BRIGHT);
+                        g2.fillRoundRect(10, 8, 3, getHeight() - 16, 3, 3);
+                    }
                 }
 
                 setIcon((active || hover) ? iconAktibo : iconNormal);
                 setForeground(active ? Color.WHITE : new Color(226, 232, 240));
-                setFont(new Font("Segoe UI", active ? Font.BOLD : Font.PLAIN, 14));
+                setFont(new Font("Segoe UI", active ? Font.BOLD : Font.PLAIN, 13));
+                g2.dispose();
+
                 super.paintComponent(g);
+
+                if (lasterbidea != null && !lasterbidea.isEmpty()) {
+                    Graphics2D gHint = (Graphics2D) g.create();
+                    gHint.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                    gHint.setFont(new Font("Segoe UI", Font.BOLD, 10));
+                    FontMetrics fm = gHint.getFontMetrics();
+                    int tw = fm.stringWidth(lasterbidea);
+                    gHint.setColor(active ? new Color(125, 211, 252, 200) : new Color(148, 163, 184, 140));
+                    gHint.drawString(lasterbidea, getWidth() - tw - 22, (getHeight() - fm.getHeight()) / 2 + fm.getAscent());
+                    gHint.dispose();
+                }
             }
         };
-        btn.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        btn.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         btn.setForeground(new Color(226, 232, 240));
         btn.setBackground(sidebarBg);
         btn.setHorizontalAlignment(SwingConstants.LEFT);
         btn.setIconTextGap(12);
-        btn.setBorder(new EmptyBorder(10, 22, 10, 16));
+        btn.setBorder(new EmptyBorder(8, 22, 8, 22));
         btn.setFocusPainted(false);
         btn.setContentAreaFilled(false);
         btn.setOpaque(false);
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btn.setMaximumSize(new Dimension(270, 42));
+        btn.setMaximumSize(new Dimension(270, 40));
         btn.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         return btn;
@@ -279,7 +310,7 @@ public class AdminIkuspegia extends JFrame {
         p.setBackground(UiTema.bgHeader());
         p.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, UiTema.borderLight()),
-                new EmptyBorder(14, 28, 14, 28)
+                new EmptyBorder(12, 26, 12, 26)
         ));
 
         JPanel left = new JPanel();
@@ -306,9 +337,16 @@ public class AdminIkuspegia extends JFrame {
         lblKargatzen.setVisible(false);
         right.add(lblKargatzen);
 
-        lblEgoeraMezua = UiTema.sortuTxapaEtiketa("", UiTema.emeraldSoft(), UiTema.emeraldText());
-        lblEgoeraMezua.setVisible(false);
-        right.add(lblEgoeraMezua);
+        btnKomandoak = new JButton(I18n.t("cmd.trigger.label"), UiTema.sortuIkonoa(UiTema.Ikonoa.KOMANDOA, 13, UiTema.textMuted()));
+        UiTema.estiloaEmanBotoiSekundarioari(btnKomandoak);
+        btnKomandoak.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        btnKomandoak.setForeground(UiTema.textMuted());
+        btnKomandoak.setIconTextGap(6);
+        Dimension cmdPref = btnKomandoak.getPreferredSize();
+        btnKomandoak.setPreferredSize(new Dimension(Math.max(152, cmdPref.width + 8), 34));
+        btnKomandoak.setToolTipText(I18n.t("cmd.trigger.tooltip"));
+        btnKomandoak.addActionListener(e -> irekiKomandoPaleta());
+        right.add(btnKomandoak);
 
         JLabel lblDataChip = UiTema.sortuTxapaEtiketa(LocalDate.now().toString(), UiTema.surfaceMuted(), UiTema.textMuted());
         lblDataChip.setIcon(UiTema.sortuIkonoa(UiTema.Ikonoa.EGUTEGIA, 13, UiTema.textMuted()));
@@ -344,7 +382,7 @@ public class AdminIkuspegia extends JFrame {
         JPanel centerContent = new JPanel();
         centerContent.setLayout(new BoxLayout(centerContent, BoxLayout.Y_AXIS));
         centerContent.setBackground(UiTema.bgApp());
-        centerContent.setBorder(new EmptyBorder(24, 36, 28, 36));
+        centerContent.setBorder(new EmptyBorder(22, 34, 24, 34));
 
         JPanel welcomeRow = new JPanel(new BorderLayout());
         welcomeRow.setOpaque(false);
@@ -371,7 +409,7 @@ public class AdminIkuspegia extends JFrame {
         // KPI TXARTELAK
         JPanel kpiRow = new JPanel(new GridLayout(1, 4, 16, 0));
         kpiRow.setOpaque(false);
-        kpiRow.setMaximumSize(new Dimension(1200, 110));
+        kpiRow.setMaximumSize(new Dimension(1200, 112));
         kpiRow.setAlignmentX(Component.CENTER_ALIGNMENT);
         kpiRow.add(UiTema.sortuKpiTxartela(I18n.t("dash.kpi.sales.total"), "0.00 \u20AC", I18n.t("dash.kpi.sales.total.sub"),
                 UiTema.NAVY, UiTema.Ikonoa.SALMENTA, lblKpiSalmentakGuztira, null));
@@ -386,44 +424,33 @@ public class AdminIkuspegia extends JFrame {
                     if (onKpiStockAbisuakKlik != null) onKpiStockAbisuakKlik.run();
                 }));
 
-        // EKINTZA AZKARRAK
+        // EKINTZA AZKARRAK (txartel lasaiak)
         UiTema.TxartelPanela quickActionsCard = new UiTema.TxartelPanela(new BorderLayout(0, 10), 12);
         quickActionsCard.setBorder(new EmptyBorder(14, 18, 16, 18));
-        quickActionsCard.setMaximumSize(new Dimension(1200, 96));
+        quickActionsCard.setMaximumSize(new Dimension(1200, 108));
         quickActionsCard.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel lblEkintzak = new JLabel(I18n.t("dash.quick.title"));
-        lblEkintzak.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblEkintzak.setFont(new Font("Segoe UI", Font.BOLD, 11));
         lblEkintzak.setForeground(UiTema.textMuted());
         quickActionsCard.add(lblEkintzak, BorderLayout.NORTH);
 
         JPanel quickGrid = new JPanel(new GridLayout(1, 4, 12, 0));
         quickGrid.setOpaque(false);
 
-        JButton qaArtikuluBerria = new JButton(I18n.t("dash.quick.new.article"), UiTema.sortuIkonoa(UiTema.Ikonoa.GEHITU, 15, Color.WHITE));
-        UiTema.estiloaEmanBotoiari(qaArtikuluBerria, UiTema.primaryActionBg(), Color.WHITE);
-        qaArtikuluBerria.setPreferredSize(new Dimension(0, 40));
-        qaArtikuluBerria.addActionListener(e -> btnArtikuluBerria.doClick());
+        quickGrid.add(UiTema.sortuEkintzaTxartela(
+                I18n.t("dash.quick.new.article"), I18n.t("admin.menu.cat.articles"),
+                UiTema.Ikonoa.GEHITU, UiTema.NAVY, () -> btnArtikuluBerria.doClick()));
+        quickGrid.add(UiTema.sortuEkintzaTxartela(
+                I18n.t("dash.quick.new.movement"), I18n.t("admin.menu.cat.stock"),
+                UiTema.Ikonoa.MUGIMENDU_BERRIA, UiTema.SKY, () -> btnMugimenduBerria.doClick()));
+        quickGrid.add(UiTema.sortuEkintzaTxartela(
+                I18n.t("dash.quick.search"), I18n.t("admin.menu.cat.articles"),
+                UiTema.Ikonoa.BILATU, UiTema.EMERALD_DARK, () -> btnArtikuluaBilatu.doClick()));
+        quickGrid.add(UiTema.sortuEkintzaTxartela(
+                I18n.t("dash.quick.reports"), I18n.t("rep.tab.sales"),
+                UiTema.Ikonoa.TXOSTENAK, UiTema.BTN_SECONDARY, () -> btnInprimatu.doClick()));
 
-        JButton qaMugimenduBerria = new JButton(I18n.t("dash.quick.new.movement"), UiTema.sortuIkonoa(UiTema.Ikonoa.MUGIMENDU_BERRIA, 15, Color.WHITE));
-        UiTema.estiloaEmanBotoiari(qaMugimenduBerria, UiTema.SKY, Color.WHITE);
-        qaMugimenduBerria.setPreferredSize(new Dimension(0, 40));
-        qaMugimenduBerria.addActionListener(e -> btnMugimenduBerria.doClick());
-
-        JButton qaBilatu = new JButton(I18n.t("dash.quick.search"), UiTema.sortuIkonoa(UiTema.Ikonoa.BILATU, 15, Color.WHITE));
-        UiTema.estiloaEmanBotoiari(qaBilatu, UiTema.EMERALD_DARK, Color.WHITE);
-        qaBilatu.setPreferredSize(new Dimension(0, 40));
-        qaBilatu.addActionListener(e -> btnArtikuluaBilatu.doClick());
-
-        JButton qaTxostenak = new JButton(I18n.t("dash.quick.reports"), UiTema.sortuIkonoa(UiTema.Ikonoa.TXOSTENAK, 15, Color.WHITE));
-        UiTema.estiloaEmanBotoiari(qaTxostenak, UiTema.BTN_SECONDARY, Color.WHITE);
-        qaTxostenak.setPreferredSize(new Dimension(0, 40));
-        qaTxostenak.addActionListener(e -> btnInprimatu.doClick());
-
-        quickGrid.add(qaArtikuluBerria);
-        quickGrid.add(qaMugimenduBerria);
-        quickGrid.add(qaBilatu);
-        quickGrid.add(qaTxostenak);
         quickActionsCard.add(quickGrid, BorderLayout.CENTER);
 
         // SALMENTEN BILAKAERA GRAFIKOA (#20A)
@@ -528,6 +555,41 @@ public class AdminIkuspegia extends JFrame {
                 if (btnEguneratuDashboard != null) btnEguneratuDashboard.doClick();
             }
         });
+
+        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_K, InputEvent.CTRL_DOWN_MASK), "komandoPaleta");
+        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_K, InputEvent.META_DOWN_MASK), "komandoPaleta");
+        am.put("komandoPaleta", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                irekiKomandoPaleta();
+            }
+        });
+    }
+
+    public void irekiKomandoPaleta() {
+        List<KomandoPaletaElkarrizketa.KomandoAukera> list = new ArrayList<>();
+        String catNav = I18n.t("cmd.cat.nav");
+        String catAct = I18n.t("cmd.cat.action");
+        String catPrefs = I18n.t("cmd.cat.prefs");
+
+        list.add(new KomandoPaletaElkarrizketa.KomandoAukera(I18n.t("admin.menu.home"), catNav, "F1", UiTema.Ikonoa.HASIERA, () -> btnHasiera.doClick()));
+        list.add(new KomandoPaletaElkarrizketa.KomandoAukera(I18n.t("admin.menu.new.article"), catNav, "F2", UiTema.Ikonoa.GEHITU, () -> btnArtikuluBerria.doClick()));
+        list.add(new KomandoPaletaElkarrizketa.KomandoAukera(I18n.t("admin.menu.edit.article"), catNav, "", UiTema.Ikonoa.EDITATU, () -> btnAldaketa.doClick()));
+        list.add(new KomandoPaletaElkarrizketa.KomandoAukera(I18n.t("admin.menu.search.article"), catNav, "F3", UiTema.Ikonoa.BILATU, () -> btnArtikuluaBilatu.doClick()));
+        list.add(new KomandoPaletaElkarrizketa.KomandoAukera(I18n.t("admin.menu.movements"), catNav, "", UiTema.Ikonoa.MUGIMENDUAK, () -> btnMugimenduakIkusi.doClick()));
+        list.add(new KomandoPaletaElkarrizketa.KomandoAukera(I18n.t("admin.menu.new.movement"), catNav, "", UiTema.Ikonoa.MUGIMENDU_BERRIA, () -> btnMugimenduBerria.doClick()));
+        list.add(new KomandoPaletaElkarrizketa.KomandoAukera(I18n.t("admin.menu.reports"), catNav, "", UiTema.Ikonoa.TXOSTENAK, () -> btnInprimatu.doClick()));
+        if (administrariaDa && btnErabiltzaileak != null && btnErabiltzaileak.isVisible()) {
+            list.add(new KomandoPaletaElkarrizketa.KomandoAukera(I18n.t("admin.menu.users"), catNav, "", UiTema.Ikonoa.ERABILTZAILEAK, () -> btnErabiltzaileak.doClick()));
+        }
+        list.add(new KomandoPaletaElkarrizketa.KomandoAukera(I18n.t("cmd.act.refresh"), catAct, "F5", UiTema.Ikonoa.EGUNERATU, () -> btnEguneratuDashboard.doClick()));
+        list.add(new KomandoPaletaElkarrizketa.KomandoAukera(I18n.t("cmd.act.theme"), catPrefs, "", UiTema.isModuIluna() ? UiTema.Ikonoa.GAIA_ARGIA : UiTema.Ikonoa.GAIA_ILUNA, () -> btnGaia.doClick()));
+        list.add(new KomandoPaletaElkarrizketa.KomandoAukera(I18n.t("cmd.act.lang"), catPrefs, "", UiTema.Ikonoa.HIZKUNTZA, () -> btnHizkuntza.doClick()));
+        list.add(new KomandoPaletaElkarrizketa.KomandoAukera(I18n.t("cmd.act.profile"), catPrefs, "", UiTema.Ikonoa.PROFILA, () -> btnProfila.doClick()));
+        list.add(new KomandoPaletaElkarrizketa.KomandoAukera(I18n.t("cmd.act.logout"), catPrefs, "", UiTema.Ikonoa.IRTEN, () -> btnIrten.doClick()));
+
+        KomandoPaletaElkarrizketa dlg = new KomandoPaletaElkarrizketa(this, list);
+        dlg.setVisible(true);
     }
 
     /**
@@ -588,6 +650,15 @@ public class AdminIkuspegia extends JFrame {
             panelOfflineAbisua.revalidate();
             panelOfflineAbisua.repaint();
         }
+        if (lblStatusDb != null) {
+            lblStatusDb.setText(I18n.t(konektatuta ? "status.db.online" : "status.db.offline"));
+            lblStatusDb.setForeground(konektatuta ? UiTema.emeraldText() : UiTema.amberText());
+            lblStatusDb.setIcon(UiTema.sortuIkonoa(
+                    konektatuta ? UiTema.Ikonoa.ONDO : UiTema.Ikonoa.KONTUZ,
+                    12,
+                    konektatuta ? UiTema.emeraldText() : UiTema.amberText()
+            ));
+        }
     }
 
     public void ezarriKargatzen(boolean kargatzen) {
@@ -600,21 +671,7 @@ public class AdminIkuspegia extends JFrame {
     }
 
     public void erakutsiEgoera(String mezua, boolean errorea) {
-        if (lblEgoeraMezua == null) return;
-        if (egoeraTimer != null && egoeraTimer.isRunning()) {
-            egoeraTimer.stop();
-        }
-        lblEgoeraMezua.setText(mezua);
-        lblEgoeraMezua.setBackground(errorea ? UiTema.dangerSoft() : UiTema.emeraldSoft());
-        lblEgoeraMezua.setForeground(errorea ? UiTema.dangerText() : UiTema.emeraldText());
-        lblEgoeraMezua.setIcon(UiTema.sortuIkonoa(errorea ? UiTema.Ikonoa.KONTUZ : UiTema.Ikonoa.ONDO, 13,
-                errorea ? UiTema.dangerText() : UiTema.emeraldText()));
-        lblEgoeraMezua.setIconTextGap(6);
-        lblEgoeraMezua.setVisible(true);
-
-        egoeraTimer = new Timer(4000, e -> lblEgoeraMezua.setVisible(false));
-        egoeraTimer.setRepeats(false);
-        egoeraTimer.start();
+        UiTema.erakutsiToast(this, mezua, errorea);
     }
 
     public void eguneratuKpiak(double salmentakGuztira, double gaurkoSalmentak, int artikuluKopurua, int stockAbisuak) {
@@ -791,6 +848,14 @@ public class AdminIkuspegia extends JFrame {
         lblAzpitituluGoiburua.setText(breadcrumb);
     }
 
+    @Override
+    public void dispose() {
+        if (erlojuTimer != null) {
+            erlojuTimer.stop();
+        }
+        super.dispose();
+    }
+
     public void gehituPanela(JPanel panela, String izena) {
         panelEdukia.add(panela, izena);
     }
@@ -825,4 +890,5 @@ public class AdminIkuspegia extends JFrame {
     public JButton getBtnGaia() { return btnGaia; }
     public JButton getBtnHizkuntza() { return btnHizkuntza; }
     public JButton getBtnProfila() { return btnProfila; }
+    public JButton getBtnKomandoak() { return btnKomandoak; }
 }

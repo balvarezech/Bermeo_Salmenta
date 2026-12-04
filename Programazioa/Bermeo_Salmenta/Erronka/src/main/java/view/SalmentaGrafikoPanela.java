@@ -7,6 +7,8 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.geom.Area;
+import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -24,6 +26,7 @@ public class SalmentaGrafikoPanela extends UiTema.TxartelPanela {
     private static final DateTimeFormatter LABEL_FMT = DateTimeFormatter.ofPattern("dd/MM");
 
     private final JLabel lblTotalEpea;
+    private final JLabel lblBatezBestekoa;
     private final JButton btn7Egun;
     private final JButton btn30Egun;
     private final GrafikoOihala oihala;
@@ -34,8 +37,8 @@ public class SalmentaGrafikoPanela extends UiTema.TxartelPanela {
     public SalmentaGrafikoPanela() {
         super(new BorderLayout(0, 12), 12);
         setBorder(new EmptyBorder(16, 20, 14, 20));
-        setMaximumSize(new Dimension(1200, 265));
-        setPreferredSize(new Dimension(1000, 250));
+        setMaximumSize(new Dimension(1200, 270));
+        setPreferredSize(new Dimension(1000, 255));
         setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JPanel header = new JPanel(new BorderLayout(12, 0));
@@ -53,6 +56,9 @@ public class SalmentaGrafikoPanela extends UiTema.TxartelPanela {
 
         JPanel controls = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         controls.setOpaque(false);
+
+        lblBatezBestekoa = UiTema.sortuTxapaEtiketa(I18n.tf("chart.avg", 0.0), UiTema.surfaceMuted(), UiTema.textMuted());
+        controls.add(lblBatezBestekoa);
 
         lblTotalEpea = UiTema.sortuTxapaEtiketa(I18n.tf("chart.total", 0.0), UiTema.skySoft(), UiTema.skyText());
         controls.add(lblTotalEpea);
@@ -105,8 +111,10 @@ public class SalmentaGrafikoPanela extends UiTema.TxartelPanela {
                 batura += val;
             }
         }
+        double avg = puntuak.isEmpty() ? 0.0 : (batura / puntuak.size());
         lblTotalEpea.setText(I18n.tf("chart.total", batura));
-        oihala.setPuntuak(puntuak);
+        lblBatezBestekoa.setText(I18n.tf("chart.avg", avg));
+        oihala.setPuntuak(puntuak, avg);
     }
 
     private static final class PuntuDatua {
@@ -121,12 +129,13 @@ public class SalmentaGrafikoPanela extends UiTema.TxartelPanela {
 
     private static final class GrafikoOihala extends JPanel {
         private List<PuntuDatua> puntuak = new ArrayList<>();
+        private double batezBestekoa = 0.0;
         private final List<Rectangle> barRects = new ArrayList<>();
         private int hoveredIdx = -1;
 
         GrafikoOihala() {
             setOpaque(false);
-            setPreferredSize(new Dimension(0, 175));
+            setPreferredSize(new Dimension(0, 180));
             ToolTipManager.sharedInstance().registerComponent(this);
 
             addMouseMotionListener(new MouseAdapter() {
@@ -135,7 +144,7 @@ public class SalmentaGrafikoPanela extends UiTema.TxartelPanela {
                     int berria = -1;
                     for (int i = 0; i < barRects.size(); i++) {
                         Rectangle r = barRects.get(i);
-                        if (e.getX() >= r.x - 3 && e.getX() <= r.x + r.width + 3 && e.getY() >= 10 && e.getY() <= getHeight() - 18) {
+                        if (e.getX() >= r.x - 4 && e.getX() <= r.x + r.width + 4 && e.getY() >= 10 && e.getY() <= getHeight() - 18) {
                             berria = i;
                             break;
                         }
@@ -165,8 +174,9 @@ public class SalmentaGrafikoPanela extends UiTema.TxartelPanela {
             });
         }
 
-        void setPuntuak(List<PuntuDatua> puntuak) {
+        void setPuntuak(List<PuntuDatua> puntuak, double batezBestekoa) {
             this.puntuak = puntuak != null ? puntuak : new ArrayList<>();
+            this.batezBestekoa = Math.max(0.0, batezBestekoa);
             this.hoveredIdx = -1;
             repaint();
         }
@@ -180,9 +190,9 @@ public class SalmentaGrafikoPanela extends UiTema.TxartelPanela {
 
             int w = getWidth();
             int h = getHeight();
-            int padLeft = 58;
+            int padLeft = 60;
             int padRight = 14;
-            int padTop = 20;
+            int padTop = 22;
             int padBottom = 26;
             int plotW = Math.max(40, w - padLeft - padRight);
             int plotH = Math.max(40, h - padTop - padBottom);
@@ -199,13 +209,17 @@ public class SalmentaGrafikoPanela extends UiTema.TxartelPanela {
             g2.setFont(axisFont);
             FontMetrics fm = g2.getFontMetrics();
 
-            // Sareta horizontala eta Y ardatzeko balioak
+            Stroke solidStroke = new BasicStroke(1.2f);
+            Stroke dashedGrid = new BasicStroke(1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER,
+                    10f, new float[]{4f, 4f}, 0f);
+
+            // Sareta horizontala (puntuztatua goikoetan, trinkoa oinarrian) eta Y ardatzeko balioak
             int gridSteps = 4;
             for (int i = 0; i <= gridSteps; i++) {
                 double frac = i / (double) gridSteps;
                 int y = padTop + plotH - (int) Math.round(frac * plotH);
                 g2.setColor(UiTema.borderLight());
-                g2.setStroke(new BasicStroke(i == 0 ? 1.2f : 1f));
+                g2.setStroke(i == 0 ? solidStroke : dashedGrid);
                 g2.drawLine(padLeft, y, padLeft + plotW, y);
 
                 double labelVal = maxEskala * frac;
@@ -215,6 +229,7 @@ public class SalmentaGrafikoPanela extends UiTema.TxartelPanela {
                 g2.setColor(UiTema.textMuted());
                 g2.drawString(lbl, padLeft - fm.stringWidth(lbl) - 8, y + fm.getAscent() / 2 - 1);
             }
+            g2.setStroke(solidStroke);
 
             barRects.clear();
             int n = puntuak.size();
@@ -238,9 +253,17 @@ public class SalmentaGrafikoPanela extends UiTema.TxartelPanela {
             }
 
             double slotW = plotW / (double) n;
-            int barW = (int) Math.max(4, Math.min(38, slotW * 0.62));
+            int barW = (int) Math.max(5, Math.min(38, slotW * 0.60));
             Color topCol = UiTema.isModuIluna() ? UiTema.SKY_BRIGHT : UiTema.SKY;
             Color botCol = UiTema.isModuIluna() ? UiTema.SKY : UiTema.NAVY;
+
+            // Hover atzeko zutabe leuna
+            if (hoveredIdx >= 0 && hoveredIdx < n) {
+                int hCx = padLeft + (int) Math.round((hoveredIdx + 0.5) * slotW);
+                int hSlotW = (int) Math.max(barW + 10, slotW * 0.84);
+                g2.setColor(UiTema.nahastuKoloreak(UiTema.SKY, UiTema.bgCard(), UiTema.isModuIluna() ? 0.18f : 0.09f));
+                g2.fillRoundRect(hCx - hSlotW / 2, padTop, hSlotW, plotH, 8, 8);
+            }
 
             for (int i = 0; i < n; i++) {
                 PuntuDatua p = puntuak.get(i);
@@ -260,10 +283,28 @@ public class SalmentaGrafikoPanela extends UiTema.TxartelPanela {
                             : new GradientPaint(x, y, topCol, x, y + barH, botCol);
                     g2.setPaint(paint);
                     int arc = Math.min(8, barW);
-                    g2.fill(new RoundRectangle2D.Float(x, y, barW, barH, arc, arc));
+                    if (barH > arc) {
+                        Area barShape = new Area(new RoundRectangle2D.Float(x, y, barW, barH, arc, arc));
+                        barShape.add(new Area(new Rectangle2D.Float(x, y + barH - arc / 2f, barW, arc / 2f)));
+                        g2.fill(barShape);
+                    } else {
+                        g2.fillRect(x, y, barW, barH);
+                    }
                 } else {
                     g2.setColor(UiTema.borderLight());
                     g2.fillRect(x, padTop + plotH - 2, barW, 2);
+                }
+            }
+
+            // Batez besteko erreferentzia-marra puntuztatua
+            if (batezBestekoa > 0.0) {
+                int avgY = padTop + plotH - (int) Math.round((batezBestekoa / maxEskala) * plotH);
+                if (avgY >= padTop && avgY <= padTop + plotH) {
+                    g2.setColor(UiTema.AMBER);
+                    g2.setStroke(new BasicStroke(1.3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND,
+                            10f, new float[]{5f, 4f}, 0f));
+                    g2.drawLine(padLeft, avgY, padLeft + plotW, avgY);
+                    g2.setStroke(solidStroke);
                 }
             }
 

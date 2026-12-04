@@ -31,6 +31,7 @@ public class ProfilaElkarrizketa extends JDialog {
 
     public ProfilaElkarrizketa(Window owner, Erabiltzailea erabiltzailea, ErabiltzaileaDAO dao, Runnable onAldaketaOndo) {
         super(owner, I18n.t("profile.dialog.title"), ModalityType.APPLICATION_MODAL);
+        UiTema.aplikatuLeihoEstiloa(this);
         this.erabiltzailea = erabiltzailea;
         this.dao = dao;
         this.onAldaketaOndo = onAldaketaOndo;

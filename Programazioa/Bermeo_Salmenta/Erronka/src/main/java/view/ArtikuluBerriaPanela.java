@@ -50,6 +50,9 @@ public class ArtikuluBerriaPanela extends JPanel {
         card.add(lblSubtitulo);
         card.add(Box.createRigidArea(new Dimension(0, 18)));
 
+        card.add(sortuAtalGoiburua(I18n.t("art.new.sec.id")));
+        card.add(Box.createRigidArea(new Dimension(0, 8)));
+
         cbMota = new JComboBox<>(ArtikuluMota.motaAukerak(false));
         UiTema.estiloaEmanComboari(cbMota);
         card.add(sortuEremua(I18n.t("art.new.type"), cbMota));
@@ -95,6 +98,10 @@ public class ArtikuluBerriaPanela extends JPanel {
         UiTema.estiloaEmanTestuEremuari(txtDeskribapena, I18n.t("art.new.desc.ph"), true);
         card.add(sortuEremua(I18n.t("art.new.desc"), txtDeskribapena));
         card.add(Box.createRigidArea(new Dimension(0, 12)));
+
+        card.add(Box.createRigidArea(new Dimension(0, 12)));
+        card.add(sortuAtalGoiburua(I18n.t("art.new.sec.pricing")));
+        card.add(Box.createRigidArea(new Dimension(0, 8)));
 
         JPanel filaHirukoitza = new JPanel(new GridLayout(1, 3, 14, 0));
         filaHirukoitza.setOpaque(false);
@@ -149,10 +156,10 @@ public class ArtikuluBerriaPanela extends JPanel {
         JPanel panelOina = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         panelOina.setOpaque(false);
 
-        btnAtzera = new JButton(I18n.t("app.back"), UiTema.sortuIkonoa(UiTema.Ikonoa.ITZULI, 15, Color.WHITE));
-        UiTema.estiloaEmanBotoiari(btnAtzera, UiTema.BTN_SECONDARY, Color.WHITE);
+        btnAtzera = new JButton(I18n.t("app.back"), UiTema.sortuIkonoa(UiTema.Ikonoa.ITZULI, 15, UiTema.textPrimary()));
+        UiTema.estiloaEmanBotoiSekundarioari(btnAtzera);
         btnAtzera.setIconTextGap(8);
-        btnAtzera.setPreferredSize(new Dimension(160, 40));
+        btnAtzera.setPreferredSize(new Dimension(150, 38));
         panelOina.add(btnAtzera);
 
         add(panelOina, BorderLayout.SOUTH);
@@ -199,6 +206,27 @@ public class ArtikuluBerriaPanela extends JPanel {
         p.add(l, BorderLayout.NORTH);
 
         p.add(campo, BorderLayout.CENTER);
+        return p;
+    }
+
+    private JPanel sortuAtalGoiburua(String titulua) {
+        JPanel p = new JPanel(new BorderLayout(10, 0));
+        p.setOpaque(false);
+        p.setAlignmentX(Component.LEFT_ALIGNMENT);
+        p.setMaximumSize(new Dimension(620, 22));
+        JLabel l = new JLabel(titulua);
+        l.setFont(new Font("Segoe UI", Font.BOLD, 10));
+        l.setForeground(UiTema.textMuted());
+        p.add(l, BorderLayout.WEST);
+        JSeparator sep = new JSeparator();
+        sep.setForeground(UiTema.borderLight());
+        JPanel sepWrap = new JPanel(new GridBagLayout());
+        sepWrap.setOpaque(false);
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1.0;
+        sepWrap.add(sep, gbc);
+        p.add(sepWrap, BorderLayout.CENTER);
         return p;
     }
 
