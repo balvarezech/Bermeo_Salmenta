@@ -2,6 +2,7 @@ package view;
 
 import model.ArtikuluMota;
 import util.I18n;
+import util.IrudiKudeatzailea;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -9,6 +10,8 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 
 public class ArtikuluaAldatuPanela extends JPanel {
@@ -17,10 +20,13 @@ public class ArtikuluaAldatuPanela extends JPanel {
     private DefaultTableModel taulaEredua;
     private JTextField txtId, txtIzena, txtDeskribapena, txtPrezioa, txtStock, txtStockMinimoa, txtBilatu;
     private JComboBox<String> cbMota;
-    private JLabel lblKopurua, lblHautaketaEgoera, lblStockDoikuntzaInfo;
-    private JButton btnArtikuluBerria, btnEguneratu, btnEzabatu, btnGarbitu, btnAtzera;
+    private JLabel lblKopurua, lblHautaketaEgoera, lblStockDoikuntzaInfo, lblIrudiAurreikuspena, lblIrudiInfo;
+    private JButton btnArtikuluBerria, btnEguneratu, btnEzabatu, btnGarbitu, btnAtzera, btnAukeratuIrudia, btnKenduIrudia;
     private String jatorrizkoId = "";
     private int jatorrizkoStock = -1;
+    private byte[] irudiaBytes;
+    private String irudiaMota;
+    private boolean irudiaAldatuta = false;
 
     public ArtikuluaAldatuPanela() {
         osagaiakHasieratu();
@@ -197,6 +203,7 @@ public class ArtikuluaAldatuPanela extends JPanel {
         UiTema.estiloaEmanComboari(cbMota);
         p.add(sortuEremua(I18n.t("col.type"), cbMota));
 
+        p.add(sortuIrudiPanela());
         p.add(Box.createRigidArea(new Dimension(0, 8)));
 
         JPanel pBotoiak = new JPanel(new GridLayout(3, 1, 0, 8));
@@ -283,10 +290,169 @@ public class ArtikuluaAldatuPanela extends JPanel {
         }
     }
 
+    private JPanel sortuIrudiPanela() {
+        JPanel wrap = new JPanel(new BorderLayout(0, 5));
+        wrap.setOpaque(false);
+        wrap.setAlignmentX(Component.LEFT_ALIGNMENT);
+        wrap.setMaximumSize(new Dimension(Integer.MAX_VALUE, 120));
+        wrap.setBorder(new EmptyBorder(2, 0, 8, 0));
+
+        JLabel lblTit = new JLabel(I18n.t("art.edit.img.label"));
+        lblTit.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblTit.setForeground(UiTema.textPrimary());
+        wrap.add(lblTit, BorderLayout.NORTH);
+
+        JPanel box = new JPanel(new BorderLayout(10, 0));
+        box.setBackground(UiTema.surfaceMuted());
+        box.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(UiTema.borderLight()),
+                new EmptyBorder(8, 10, 8, 10)
+        ));
+
+        lblIrudiAurreikuspena = new JLabel(I18n.t("art.img.none"), SwingConstants.CENTER);
+        lblIrudiAurreikuspena.setPreferredSize(new Dimension(96, 72));
+        lblIrudiAurreikuspena.setFont(new Font("Segoe UI", Font.PLAIN, 10));
+        lblIrudiAurreikuspena.setForeground(UiTema.textMuted());
+        lblIrudiAurreikuspena.setOpaque(true);
+        lblIrudiAurreikuspena.setBackground(UiTema.bgCard());
+        lblIrudiAurreikuspena.setBorder(BorderFactory.createLineBorder(UiTema.borderLight()));
+        box.add(lblIrudiAurreikuspena, BorderLayout.WEST);
+
+        JPanel right = new JPanel();
+        right.setLayout(new BoxLayout(right, BoxLayout.Y_AXIS));
+        right.setOpaque(false);
+
+        lblIrudiInfo = new JLabel(I18n.t("art.img.none"));
+        lblIrudiInfo.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        lblIrudiInfo.setForeground(UiTema.textMuted());
+        lblIrudiInfo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        right.add(lblIrudiInfo);
+        right.add(Box.createRigidArea(new Dimension(0, 8)));
+
+        JPanel btns = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        btns.setOpaque(false);
+        btns.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        btnAukeratuIrudia = new JButton(I18n.t("art.img.btn.pick"), UiTema.sortuIkonoa(UiTema.Ikonoa.GEHITU, 12, Color.WHITE));
+        UiTema.estiloaEmanBotoiari(btnAukeratuIrudia, UiTema.SKY, Color.WHITE);
+        btnAukeratuIrudia.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        btnAukeratuIrudia.setIconTextGap(5);
+        btnAukeratuIrudia.setPreferredSize(new Dimension(136, 30));
+        btnAukeratuIrudia.addActionListener(e -> aukeratuIrudia());
+
+        btnKenduIrudia = new JButton(I18n.t("art.img.btn.remove"));
+        UiTema.estiloaEmanBotoiSekundarioari(btnKenduIrudia);
+        btnKenduIrudia.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        btnKenduIrudia.setPreferredSize(new Dimension(78, 30));
+        btnKenduIrudia.addActionListener(e -> kenduIrudia());
+
+        btns.add(btnAukeratuIrudia);
+        btns.add(btnKenduIrudia);
+        right.add(btns);
+        box.add(right, BorderLayout.CENTER);
+        wrap.add(box, BorderLayout.CENTER);
+        return wrap;
+    }
+
+    private void aukeratuIrudia() {
+        File fitx = IrudiKudeatzailea.aukeratuIrudiFitxategia(this);
+        if (fitx == null) {
+            return;
+        }
+        try {
+            IrudiKudeatzailea.IrudiDatuak datuak = IrudiKudeatzailea.kargatuEtaOptimizatu(fitx);
+            ezarriIrudiBerria(datuak.getBytes(), datuak.getMimeType());
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, I18n.tf("art.img.err.load", ex.getMessage()),
+                    I18n.t("app.error.title"), JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    public void ezarriIrudiBerria(byte[] bytes, String mime) {
+        if (bytes == null || bytes.length == 0) {
+            kenduIrudia();
+            return;
+        }
+        ImageIcon icon = IrudiKudeatzailea.sortuAurreikuspenIkonoa(bytes, 90, 66);
+        if (icon == null) {
+            return;
+        }
+        this.irudiaBytes = bytes.clone();
+        this.irudiaMota = (mime != null && !mime.isBlank()) ? mime : "image/jpeg";
+        this.irudiaAldatuta = true;
+        lblIrudiAurreikuspena.setText("");
+        lblIrudiAurreikuspena.setIcon(icon);
+        int kb = Math.max(1, (this.irudiaBytes.length + 512) / 1024);
+        lblIrudiInfo.setText(I18n.tf("art.img.loaded", kb));
+        lblIrudiInfo.setForeground(UiTema.emeraldText());
+        btnAukeratuIrudia.setText(I18n.t("art.img.btn.change"));
+        btnKenduIrudia.setEnabled(txtId.isEnabled());
+    }
+
+    public void kargatuExistitzenDenIrudia(byte[] bytes, String mime) {
+        this.irudiaAldatuta = false;
+        if (bytes != null && bytes.length > 0) {
+            ImageIcon icon = IrudiKudeatzailea.sortuAurreikuspenIkonoa(bytes, 90, 66);
+            if (icon != null) {
+                this.irudiaBytes = bytes.clone();
+                this.irudiaMota = (mime != null && !mime.isBlank()) ? mime : "image/jpeg";
+                lblIrudiAurreikuspena.setText("");
+                lblIrudiAurreikuspena.setIcon(icon);
+                int kb = Math.max(1, (this.irudiaBytes.length + 512) / 1024);
+                lblIrudiInfo.setText(I18n.tf("art.img.saved", kb));
+                lblIrudiInfo.setForeground(UiTema.skyText());
+                btnAukeratuIrudia.setText(I18n.t("art.img.btn.change"));
+                btnKenduIrudia.setEnabled(txtId.isEnabled());
+                return;
+            }
+        }
+        this.irudiaBytes = null;
+        this.irudiaMota = null;
+        if (lblIrudiAurreikuspena != null) {
+            lblIrudiAurreikuspena.setIcon(null);
+            lblIrudiAurreikuspena.setText(I18n.t("art.img.none"));
+        }
+        if (lblIrudiInfo != null) {
+            lblIrudiInfo.setText(I18n.t("art.img.none"));
+            lblIrudiInfo.setForeground(UiTema.textMuted());
+        }
+        if (btnAukeratuIrudia != null) {
+            btnAukeratuIrudia.setText(I18n.t("art.img.btn.pick"));
+        }
+        if (btnKenduIrudia != null) {
+            btnKenduIrudia.setEnabled(false);
+        }
+    }
+
+    private void kenduIrudia() {
+        this.irudiaBytes = null;
+        this.irudiaMota = null;
+        this.irudiaAldatuta = true;
+        if (lblIrudiAurreikuspena != null) {
+            lblIrudiAurreikuspena.setIcon(null);
+            lblIrudiAurreikuspena.setText(I18n.t("art.img.none"));
+        }
+        if (lblIrudiInfo != null) {
+            lblIrudiInfo.setText(I18n.t("art.img.removed"));
+            lblIrudiInfo.setForeground(UiTema.amberText());
+        }
+        if (btnAukeratuIrudia != null) {
+            btnAukeratuIrudia.setText(I18n.t("art.img.btn.pick"));
+        }
+        if (btnKenduIrudia != null) {
+            btnKenduIrudia.setEnabled(false);
+        }
+    }
+
+    public void garbituIrudia() {
+        kargatuExistitzenDenIrudia(null, null);
+    }
+
     public void ezarriHautaketaEgoera(String id) {
         boolean hautatuta = id != null && !id.trim().isEmpty();
         if (!hautatuta) {
             jatorrizkoStock = -1;
+            garbituIrudia();
         }
         if (lblHautaketaEgoera != null) {
             if (hautatuta) {
@@ -305,6 +471,8 @@ public class ArtikuluaAldatuPanela extends JPanel {
         }
         if (btnEguneratu != null) btnEguneratu.setEnabled(hautatuta);
         if (btnEzabatu != null) btnEzabatu.setEnabled(hautatuta);
+        if (btnAukeratuIrudia != null) btnAukeratuIrudia.setEnabled(hautatuta);
+        if (btnKenduIrudia != null) btnKenduIrudia.setEnabled(hautatuta && irudiaBytes != null);
         eguneratuStockDoikuntzaEtiketa();
     }
 
@@ -380,4 +548,9 @@ public class ArtikuluaAldatuPanela extends JPanel {
     public JLabel getLblKopurua() { return lblKopurua; }
     public JLabel getLblHautaketaEgoera() { return lblHautaketaEgoera; }
     public JLabel getLblStockDoikuntzaInfo() { return lblStockDoikuntzaInfo; }
+    public boolean isIrudiaAldatuta() { return irudiaAldatuta; }
+    public byte[] getIrudiaBytes() { return irudiaBytes != null ? irudiaBytes.clone() : null; }
+    public String getIrudiaMota() { return irudiaMota; }
+    public JButton getBtnAukeratuIrudia() { return btnAukeratuIrudia; }
+    public JButton getBtnKenduIrudia() { return btnKenduIrudia; }
 }

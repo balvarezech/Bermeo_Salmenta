@@ -42,6 +42,8 @@ CREATE TABLE IF NOT EXISTS produktua (
     stock INT NOT NULL,
     stock_minimoa INT NOT NULL DEFAULT 10,
     mota VARCHAR(50) NOT NULL,
+    irudia MEDIUMBLOB NULL,
+    irudia_mota VARCHAR(50) NULL,
     CONSTRAINT chk_produktua_prezioa CHECK (prezioa >= 0),
     CONSTRAINT chk_produktua_stock CHECK (stock >= 0),
     CONSTRAINT chk_produktua_stock_min CHECK (stock_minimoa >= 0)

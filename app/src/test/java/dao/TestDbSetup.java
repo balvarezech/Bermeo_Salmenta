@@ -49,7 +49,9 @@ public class TestDbSetup {
                     + "prezioa DECIMAL(10, 2) NOT NULL CHECK (prezioa >= 0),"
                     + "stock INT NOT NULL CHECK (stock >= 0),"
                     + "stock_minimoa INT NOT NULL DEFAULT 10 CHECK (stock_minimoa >= 0),"
-                    + "mota VARCHAR(50) NOT NULL"
+                    + "mota VARCHAR(50) NOT NULL,"
+                    + "irudia MEDIUMBLOB,"
+                    + "irudia_mota VARCHAR(50)"
                     + ")");
 
             st.execute("CREATE TABLE saldu_da ("

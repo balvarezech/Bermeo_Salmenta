@@ -42,6 +42,7 @@ public class SalmentaBerriaPanela extends JPanel {
 
     private List<ProduktuAukera> produktuGuztiak = new ArrayList<>();
     private final Map<String, ProduktuAukera> produktuMap = new LinkedHashMap<>();
+    private final Map<String, Integer> itxaronekoJatorrizkoKantitateak = new LinkedHashMap<>();
     private double unekoaTotala = 0.0;
     private Integer unekoItxaronekoId = null;
 
@@ -50,9 +51,9 @@ public class SalmentaBerriaPanela extends JPanel {
     }
 
     private void osagaiakHasieratu() {
-        setLayout(new BorderLayout(16, 16));
+        setLayout(new BorderLayout(12, 12));
         setBackground(UiTema.bgApp());
-        setBorder(new EmptyBorder(20, 26, 20, 26));
+        setBorder(new EmptyBorder(14, 18, 12, 18));
 
         // --- GOIBURUA ---
         JPanel panelGoiburua = new JPanel(new BorderLayout());
@@ -81,7 +82,7 @@ public class SalmentaBerriaPanela extends JPanel {
         );
         UiTema.estiloaEmanBotoiSekundarioari(btnItxaronekoak);
         btnItxaronekoak.setIconTextGap(6);
-        btnItxaronekoak.setPreferredSize(new Dimension(165, 34));
+        doituBotoiZabalera(btnItxaronekoak, 170, 36);
         btnItxaronekoak.setToolTipText(I18n.t("pos.hold.btn.list.tooltip"));
         panelData.add(btnItxaronekoak);
 
@@ -106,8 +107,8 @@ public class SalmentaBerriaPanela extends JPanel {
 
         // --- ERDIKO BI ZUTABEKO GUNEA ---
         JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, sortuKatalogoPanela(), sortuOrgaPanela());
-        splitPane.setResizeWeight(0.55);
-        splitPane.setDividerSize(12);
+        splitPane.setResizeWeight(0.54);
+        splitPane.setDividerSize(10);
         splitPane.setBorder(null);
         splitPane.setOpaque(false);
         splitPane.setContinuousLayout(true);
@@ -121,7 +122,7 @@ public class SalmentaBerriaPanela extends JPanel {
         btnAtzera = new JButton(I18n.t("app.back"), UiTema.sortuIkonoa(UiTema.Ikonoa.ITZULI, 15, UiTema.textPrimary()));
         UiTema.estiloaEmanBotoiSekundarioari(btnAtzera);
         btnAtzera.setIconTextGap(8);
-        btnAtzera.setPreferredSize(new Dimension(150, 38));
+        doituBotoiZabalera(btnAtzera, 140, 38);
         panelOina.add(btnAtzera);
 
         add(panelOina, BorderLayout.SOUTH);
@@ -130,8 +131,9 @@ public class SalmentaBerriaPanela extends JPanel {
     }
 
     private JPanel sortuKatalogoPanela() {
-        UiTema.TxartelPanela card = new UiTema.TxartelPanela(new BorderLayout(0, 12), 12);
-        card.setBorder(new EmptyBorder(16, 16, 16, 16));
+        UiTema.TxartelPanela card = new UiTema.TxartelPanela(new BorderLayout(0, 10), 12);
+        card.setBorder(new EmptyBorder(12, 14, 12, 14));
+        card.setMinimumSize(new Dimension(420, 300));
 
         JPanel top = new JPanel();
         top.setLayout(new BoxLayout(top, BoxLayout.Y_AXIS));
@@ -177,7 +179,7 @@ public class SalmentaBerriaPanela extends JPanel {
 
         cbMotaFiltroa = new JComboBox<>(ArtikuluMota.motaAukerak(true));
         UiTema.estiloaEmanComboari(cbMotaFiltroa);
-        cbMotaFiltroa.setPreferredSize(new Dimension(135, 36));
+        cbMotaFiltroa.setPreferredSize(new Dimension(148, 36));
         cbMotaFiltroa.addActionListener(e -> iragaziProduktuak());
         filterRow.add(cbMotaFiltroa, BorderLayout.EAST);
 
@@ -199,15 +201,15 @@ public class SalmentaBerriaPanela extends JPanel {
                 return false;
             }
         };
-        taulaKatalogoa = new JTable(katalogoEredua);
+        taulaKatalogoa = sortuZabaleraEgokikoTaula(katalogoEredua);
         UiTema.estiloaEmanTaulari(taulaKatalogoa, 4, 6, -1, -1, 5);
-        taulaKatalogoa.getColumnModel().getColumn(0).setPreferredWidth(72);
-        taulaKatalogoa.getColumnModel().getColumn(1).setPreferredWidth(175);
-        taulaKatalogoa.getColumnModel().getColumn(2).setPreferredWidth(80);
-        taulaKatalogoa.getColumnModel().getColumn(3).setPreferredWidth(78);
-        taulaKatalogoa.getColumnModel().getColumn(4).setPreferredWidth(58);
-        taulaKatalogoa.getColumnModel().getColumn(5).setPreferredWidth(92);
-        taulaKatalogoa.getColumnModel().getColumn(6).setPreferredWidth(54);
+        ezarriZutabeZabalera(taulaKatalogoa, 0, 64, 74);
+        ezarriZutabeZabalera(taulaKatalogoa, 1, 145, 195);
+        ezarriZutabeZabalera(taulaKatalogoa, 2, 76, 86);
+        ezarriZutabeZabalera(taulaKatalogoa, 3, 84, 92);
+        ezarriZutabeZabalera(taulaKatalogoa, 4, 56, 64);
+        ezarriZutabeZabalera(taulaKatalogoa, 5, 98, 108);
+        ezarriZutabeZabalera(taulaKatalogoa, 6, 56, 64);
 
         taulaKatalogoa.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
@@ -236,6 +238,7 @@ public class SalmentaBerriaPanela extends JPanel {
         });
 
         JScrollPane scrollKat = UiTema.sortuTaulaScroll(taulaKatalogoa, I18n.t("table.empty.catalog"));
+        scrollKat.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         card.add(scrollKat, BorderLayout.CENTER);
 
         JPanel bottom = new JPanel(new BorderLayout(10, 8));
@@ -246,7 +249,7 @@ public class SalmentaBerriaPanela extends JPanel {
         lblHautatuaInfo.setForeground(UiTema.textMuted());
         bottom.add(lblHautatuaInfo, BorderLayout.NORTH);
 
-        JPanel addRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        JPanel addRow = new JPanel(new UiTema.WrapLayout(FlowLayout.RIGHT, 10, 4));
         addRow.setOpaque(false);
 
         JLabel lblKant = new JLabel(I18n.t("pos.catalog.qty.label"));
@@ -256,13 +259,14 @@ public class SalmentaBerriaPanela extends JPanel {
 
         spKantitatea = new JSpinner(new SpinnerNumberModel(1, 1, 9999, 1));
         spKantitatea.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        spKantitatea.setPreferredSize(new Dimension(80, 38));
+        spKantitatea.setPreferredSize(new Dimension(86, 38));
+        spKantitatea.setMinimumSize(new Dimension(86, 38));
         addRow.add(spKantitatea);
 
         btnGehituOrgara = new JButton(I18n.t("pos.catalog.add"), UiTema.sortuIkonoa(UiTema.Ikonoa.GEHITU, 15, Color.WHITE));
         UiTema.estiloaEmanBotoiari(btnGehituOrgara, UiTema.EMERALD_DARK, Color.WHITE);
         btnGehituOrgara.setIconTextGap(8);
-        btnGehituOrgara.setPreferredSize(new Dimension(185, 38));
+        doituBotoiZabalera(btnGehituOrgara, 200, 38);
         addRow.add(btnGehituOrgara);
 
         bottom.add(addRow, BorderLayout.SOUTH);
@@ -271,8 +275,9 @@ public class SalmentaBerriaPanela extends JPanel {
     }
 
     private JPanel sortuOrgaPanela() {
-        UiTema.TxartelPanela card = new UiTema.TxartelPanela(new BorderLayout(0, 12), 12);
-        card.setBorder(new EmptyBorder(16, 16, 16, 16));
+        UiTema.TxartelPanela card = new UiTema.TxartelPanela(new BorderLayout(0, 10), 12);
+        card.setBorder(new EmptyBorder(12, 14, 12, 14));
+        card.setMinimumSize(new Dimension(410, 300));
 
         JPanel header = new JPanel(new BorderLayout(8, 0));
         header.setOpaque(false);
@@ -309,8 +314,13 @@ public class SalmentaBerriaPanela extends JPanel {
             }
         };
 
-        taulaOrga = new JTable(taulaEredua);
+        taulaOrga = sortuZabaleraEgokikoTaula(taulaEredua);
         UiTema.estiloaEmanTaulari(taulaOrga, -1, -1, -1);
+        ezarriZutabeZabalera(taulaOrga, 0, 64, 74);
+        ezarriZutabeZabalera(taulaOrga, 1, 135, 190);
+        ezarriZutabeZabalera(taulaOrga, 2, 82, 90);
+        ezarriZutabeZabalera(taulaOrga, 3, 52, 60);
+        ezarriZutabeZabalera(taulaOrga, 4, 90, 100);
         taulaOrga.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 eguneratuBotoienEgoerak();
@@ -322,92 +332,107 @@ public class SalmentaBerriaPanela extends JPanel {
         });
 
         JScrollPane scrollOrga = UiTema.sortuTaulaScroll(taulaOrga, I18n.t("table.empty.cart"));
+        scrollOrga.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         card.add(scrollOrga, BorderLayout.CENTER);
 
         JPanel bottom = new JPanel();
         bottom.setLayout(new BoxLayout(bottom, BoxLayout.Y_AXIS));
         bottom.setOpaque(false);
 
-        JPanel actionsRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
+        JPanel actionsRow = new JPanel(new UiTema.WrapLayout(FlowLayout.LEFT, 8, 4));
         actionsRow.setOpaque(false);
         actionsRow.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         btnGutxitu = new JButton("-1");
         UiTema.estiloaEmanBotoiSekundarioari(btnGutxitu);
-        btnGutxitu.setPreferredSize(new Dimension(56, 34));
+        doituBotoiZabalera(btnGutxitu, 56, 34);
         btnGutxitu.setToolTipText(I18n.t("pos.cart.btn.dec.tooltip"));
 
         btnHanditu = new JButton("+1");
         UiTema.estiloaEmanBotoiSekundarioari(btnHanditu);
-        btnHanditu.setPreferredSize(new Dimension(56, 34));
+        doituBotoiZabalera(btnHanditu, 56, 34);
         btnHanditu.setToolTipText(I18n.t("pos.cart.btn.inc.tooltip"));
 
         btnKenduLerroa = new JButton(I18n.t("pos.cart.btn.remove"), UiTema.sortuIkonoa(UiTema.Ikonoa.KENDU, 13, Color.WHITE));
         UiTema.estiloaEmanBotoiari(btnKenduLerroa, new Color(234, 88, 12), Color.WHITE);
-        btnKenduLerroa.setPreferredSize(new Dimension(102, 34));
         btnKenduLerroa.setIconTextGap(5);
+        doituBotoiZabalera(btnKenduLerroa, 108, 34);
 
         btnGarbituOrga = new JButton(I18n.t("pos.cart.btn.clear"), UiTema.sortuIkonoa(UiTema.Ikonoa.GARBITU, 12, Color.WHITE));
         UiTema.estiloaEmanBotoiari(btnGarbituOrga, UiTema.BTN_NEUTRAL, Color.WHITE);
-        btnGarbituOrga.setPreferredSize(new Dimension(136, 34));
         btnGarbituOrga.setIconTextGap(6);
+        doituBotoiZabalera(btnGarbituOrga, 148, 34);
 
         actionsRow.add(btnGutxitu);
         actionsRow.add(btnHanditu);
         actionsRow.add(btnKenduLerroa);
         actionsRow.add(btnGarbituOrga);
         bottom.add(actionsRow);
-        bottom.add(Box.createRigidArea(new Dimension(0, 10)));
+        bottom.add(Box.createRigidArea(new Dimension(0, 8)));
 
-        // Kobrantza / Totala kutxa
-        JPanel summaryBox = new JPanel(new BorderLayout(10, 10));
+        // Kobrantza / Totala kutxa (bi lerrotan, elementurik estutu gabe)
+        JPanel summaryBox = new JPanel();
+        summaryBox.setLayout(new BoxLayout(summaryBox, BoxLayout.Y_AXIS));
         summaryBox.setBackground(UiTema.surfaceMuted());
         summaryBox.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(UiTema.borderLight()),
-                new EmptyBorder(12, 14, 12, 14)
+                new EmptyBorder(10, 14, 10, 14)
         ));
         summaryBox.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JPanel cashPanel = new JPanel(new BorderLayout(8, 6));
-        cashPanel.setOpaque(false);
+        JPanel totalRow = new JPanel(new BorderLayout(10, 0));
+        totalRow.setOpaque(false);
+        totalRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        totalRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
 
-        JPanel cashInputs = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        cashInputs.setOpaque(false);
+        lblItzultzekoa = new JLabel(I18n.t("pos.cart.change.empty"));
+        lblItzultzekoa.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        lblItzultzekoa.setForeground(UiTema.textMuted());
+        totalRow.add(lblItzultzekoa, BorderLayout.WEST);
+
+        lblTotala = new JLabel(I18n.tf("pos.cart.total", 0.0), SwingConstants.RIGHT);
+        lblTotala.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        lblTotala.setForeground(UiTema.textHeading());
+        totalRow.add(lblTotala, BorderLayout.EAST);
+
+        summaryBox.add(totalRow);
+        summaryBox.add(Box.createRigidArea(new Dimension(0, 6)));
+
+        JSeparator summarySep = new JSeparator(SwingConstants.HORIZONTAL);
+        summarySep.setForeground(UiTema.borderLight());
+        summarySep.setMaximumSize(new Dimension(Integer.MAX_VALUE, 2));
+        summarySep.setAlignmentX(Component.LEFT_ALIGNMENT);
+        summaryBox.add(summarySep);
+        summaryBox.add(Box.createRigidArea(new Dimension(0, 6)));
+
+        JPanel cashRow = new JPanel(new UiTema.WrapLayout(FlowLayout.LEFT, 8, 4));
+        cashRow.setOpaque(false);
+        cashRow.setAlignmentX(Component.LEFT_ALIGNMENT);
         JLabel lblJasota = new JLabel(I18n.t("pos.cart.cash.label"));
         lblJasota.setFont(new Font("Segoe UI", Font.BOLD, 12));
         lblJasota.setForeground(UiTema.textPrimary());
         txtJasotakoa = new JTextField(8);
         UiTema.estiloaEmanTestuEremuari(txtJasotakoa, I18n.t("pos.cart.cash.ph"), true);
-        txtJasotakoa.setPreferredSize(new Dimension(110, 32));
+        txtJasotakoa.setPreferredSize(new Dimension(112, 32));
+        txtJasotakoa.setMinimumSize(new Dimension(112, 32));
         txtJasotakoa.getDocument().addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent e) { kalkulatuItzultzekoa(); }
             public void removeUpdate(DocumentEvent e) { kalkulatuItzultzekoa(); }
             public void changedUpdate(DocumentEvent e) { kalkulatuItzultzekoa(); }
         });
-        cashInputs.add(lblJasota);
-        cashInputs.add(txtJasotakoa);
+        cashRow.add(lblJasota);
+        cashRow.add(txtJasotakoa);
 
         btnEskudiruZehatza = sortuEskudiruTxipa(I18n.t("pos.cash.exact"), () -> {
             txtJasotakoa.setText(String.format(Locale.US, "%.2f", Math.max(0.0, unekoaTotala)));
         });
-        cashInputs.add(btnEskudiruZehatza);
-        cashInputs.add(sortuEskudiruTxipa("+5\u20AC", () -> gehituEskudirua(5.0)));
-        cashInputs.add(sortuEskudiruTxipa("+10\u20AC", () -> gehituEskudirua(10.0)));
-        cashInputs.add(sortuEskudiruTxipa("+20\u20AC", () -> gehituEskudirua(20.0)));
-        cashInputs.add(sortuEskudiruTxipa("+50\u20AC", () -> gehituEskudirua(50.0)));
+        cashRow.add(btnEskudiruZehatza);
+        cashRow.add(sortuEskudiruTxipa("+5\u20AC", () -> gehituEskudirua(5.0)));
+        cashRow.add(sortuEskudiruTxipa("+10\u20AC", () -> gehituEskudirua(10.0)));
+        cashRow.add(sortuEskudiruTxipa("+20\u20AC", () -> gehituEskudirua(20.0)));
+        cashRow.add(sortuEskudiruTxipa("+50\u20AC", () -> gehituEskudirua(50.0)));
 
-        lblItzultzekoa = new JLabel(I18n.t("pos.cart.change.empty"));
-        lblItzultzekoa.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lblItzultzekoa.setForeground(UiTema.textMuted());
-
-        cashPanel.add(cashInputs, BorderLayout.NORTH);
-        cashPanel.add(lblItzultzekoa, BorderLayout.SOUTH);
-        summaryBox.add(cashPanel, BorderLayout.WEST);
-
-        lblTotala = new JLabel(I18n.tf("pos.cart.total", 0.0), SwingConstants.RIGHT);
-        lblTotala.setFont(new Font("Segoe UI", Font.BOLD, 26));
-        lblTotala.setForeground(UiTema.textHeading());
-        summaryBox.add(lblTotala, BorderLayout.EAST);
+        summaryBox.add(cashRow);
 
         bottom.add(summaryBox);
         bottom.add(Box.createRigidArea(new Dimension(0, 10)));
@@ -416,19 +441,19 @@ public class SalmentaBerriaPanela extends JPanel {
         UiTema.estiloaEmanBotoiari(btnUtziItxaronean, UiTema.AMBER_TEXT, Color.WHITE);
         btnUtziItxaronean.setFont(new Font("Segoe UI", Font.BOLD, 13));
         btnUtziItxaronean.setIconTextGap(6);
-        btnUtziItxaronean.setPreferredSize(new Dimension(155, 44));
+        doituBotoiZabalera(btnUtziItxaronean, 168, 44);
         btnUtziItxaronean.setToolTipText(I18n.t("pos.hold.btn.park.tooltip"));
 
         btnBukatuSalmenta = new JButton(I18n.t("pos.cart.finish"), UiTema.sortuIkonoa(UiTema.Ikonoa.ONDO, 16, Color.WHITE));
         UiTema.estiloaEmanBotoiari(btnBukatuSalmenta, UiTema.primaryActionBg(), Color.WHITE);
         btnBukatuSalmenta.setFont(new Font("Segoe UI", Font.BOLD, 15));
         btnBukatuSalmenta.setIconTextGap(8);
-        btnBukatuSalmenta.setPreferredSize(new Dimension(0, 44));
+        doituBotoiZabalera(btnBukatuSalmenta, 195, 44);
 
         JPanel finishWrap = new JPanel(new BorderLayout(10, 0));
         finishWrap.setOpaque(false);
         finishWrap.setAlignmentX(Component.LEFT_ALIGNMENT);
-        finishWrap.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
+        finishWrap.setMaximumSize(new Dimension(Integer.MAX_VALUE, 48));
         finishWrap.add(btnUtziItxaronean, BorderLayout.WEST);
         finishWrap.add(btnBukatuSalmenta, BorderLayout.CENTER);
         bottom.add(finishWrap);
@@ -550,26 +575,45 @@ public class SalmentaBerriaPanela extends JPanel {
     private void eguneratuHautatuaInfo() {
         ProduktuAukera p = getHautatutakoProduktua();
         if (p == null) {
-            lblHautatuaInfo.setText(I18n.t("pos.catalog.selected.none"));
+            String none = I18n.t("pos.catalog.selected.none");
+            lblHautatuaInfo.setText(none);
+            lblHautatuaInfo.setToolTipText(null);
             lblHautatuaInfo.setForeground(UiTema.textMuted());
             return;
         }
         int organ = getOrgakoKantitatea(p.getId());
-        int erabilgarri = Math.max(0, p.getStock() - organ);
+        int besteErr = lortuBesteErreserbatuta(p);
+        int erabilgarriFisiko = Math.max(0, p.getStock() - organ);
+        int erabilgarriLibre = Math.max(0, p.getStock() - besteErr - organ);
         String deskr = p.getDeskribapena().isEmpty() ? "" : ("  |  " + p.getDeskribapena());
-        String resPart = p.getErreserbatuta() > 0 ? I18n.tf("pos.catalog.reserved.part", p.getErreserbatuta()) : "";
+        String resPart = besteErr > 0 ? I18n.tf("pos.catalog.reserved.part", besteErr) : "";
 
+        String testua;
+        Color kolorea;
         if (p.getStock() <= 0) {
-            lblHautatuaInfo.setText(I18n.tf("pos.catalog.out.of.stock", p.getId(), p.getIzena(), resPart + deskr));
-            lblHautatuaInfo.setForeground(UiTema.dangerText());
-        } else if (erabilgarri <= 0) {
-            lblHautatuaInfo.setText(I18n.tf("pos.catalog.all.in.cart", p.getId(), p.getIzena(), organ, p.getStock()) + resPart);
-            lblHautatuaInfo.setForeground(UiTema.amberText());
+            testua = I18n.tf("pos.catalog.out.of.stock", p.getId(), p.getIzena(), resPart + deskr);
+            kolorea = UiTema.dangerText();
+        } else if (erabilgarriFisiko <= 0) {
+            testua = I18n.tf("pos.catalog.all.in.cart", p.getId(), p.getIzena(), organ, p.getStock()) + resPart;
+            kolorea = UiTema.amberText();
+        } else if (besteErr > 0 && erabilgarriLibre <= 0) {
+            testua = I18n.tf("pos.catalog.reserved.only", p.getId(), p.getStock(), besteErr);
+            kolorea = UiTema.amberText();
         } else {
             String cartPart = organ > 0 ? I18n.tf("pos.catalog.in.cart.part", organ) : "";
-            lblHautatuaInfo.setText(I18n.tf("pos.catalog.available", p.getId(), erabilgarri, cartPart + resPart, deskr));
-            lblHautatuaInfo.setForeground(UiTema.emeraldText());
+            testua = I18n.tf("pos.catalog.available", p.getId(), erabilgarriLibre, cartPart + resPart, deskr);
+            kolorea = (besteErr > 0 && erabilgarriLibre <= p.getStockMinimoa())
+                    ? UiTema.amberText()
+                    : UiTema.emeraldText();
         }
+        lblHautatuaInfo.setText("<html>" + eskapaHtml(testua) + "</html>");
+        lblHautatuaInfo.setToolTipText(testua);
+        lblHautatuaInfo.setForeground(kolorea);
+    }
+
+    private static String eskapaHtml(String s) {
+        if (s == null) return "";
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     private void eguneratuBotoienEgoerak() {
@@ -608,6 +652,9 @@ public class SalmentaBerriaPanela extends JPanel {
 
     public void ezarriUnekoItxaronekoId(Integer id) {
         this.unekoItxaronekoId = id;
+        if (id == null || id <= 0) {
+            itxaronekoJatorrizkoKantitateak.clear();
+        }
         if (lblItxaronekoTxapa != null) {
             if (id != null && id > 0) {
                 lblItxaronekoTxapa.setText(I18n.tf("pos.hold.badge.editing", id));
@@ -616,6 +663,46 @@ public class SalmentaBerriaPanela extends JPanel {
                 lblItxaronekoTxapa.setVisible(false);
             }
         }
+        eguneratuHautatuaInfo();
+    }
+
+    public void ezarriItxaronekoJatorrizkoLerroak(List<OrgakoLerroa> lerroak) {
+        itxaronekoJatorrizkoKantitateak.clear();
+        if (lerroak != null) {
+            for (OrgakoLerroa l : lerroak) {
+                if (l.getIdProduktua() != null && l.getKantitatea() > 0) {
+                    itxaronekoJatorrizkoKantitateak.merge(l.getIdProduktua(), l.getKantitatea(), Integer::sum);
+                }
+            }
+        }
+        eguneratuHautatuaInfo();
+    }
+
+    public Map<String, Integer> getItxaronekoJatorrizkoKantitateak() {
+        return new LinkedHashMap<>(itxaronekoJatorrizkoKantitateak);
+    }
+
+    public void ezarriItxaronekoJatorrizkoKantitateak(Map<String, Integer> map) {
+        itxaronekoJatorrizkoKantitateak.clear();
+        if (map != null) {
+            itxaronekoJatorrizkoKantitateak.putAll(map);
+        }
+        eguneratuHautatuaInfo();
+    }
+
+    public int lortuBesteErreserbatuta(ProduktuAukera p) {
+        if (p == null) {
+            return 0;
+        }
+        int jatorrizkoa = p.getId() != null ? itxaronekoJatorrizkoKantitateak.getOrDefault(p.getId(), 0) : 0;
+        return Math.max(0, p.getErreserbatuta() - jatorrizkoa);
+    }
+
+    public int lortuErreserbarikGabeEskuragarri(ProduktuAukera p) {
+        if (p == null) {
+            return 0;
+        }
+        return Math.max(0, p.getStock() - lortuBesteErreserbatuta(p));
     }
 
     public void eguneratuItxaronekoKopurua(int kop) {
@@ -628,6 +715,8 @@ public class SalmentaBerriaPanela extends JPanel {
             UiTema.estiloaEmanBotoiSekundarioari(btnItxaronekoak);
             btnItxaronekoak.setIcon(UiTema.sortuIkonoa(UiTema.Ikonoa.ITXARONEAN, 14, UiTema.textPrimary()));
         }
+        doituBotoiZabalera(btnItxaronekoak, 170, 36);
+        btnItxaronekoak.revalidate();
     }
 
     public List<OrgakoLerroa> lortuOrgakoLerroak() {
@@ -661,6 +750,32 @@ public class SalmentaBerriaPanela extends JPanel {
             }
         }
         eguneratuOrgaLaburpena(totala, unitateak);
+    }
+
+    private static JTable sortuZabaleraEgokikoTaula(DefaultTableModel model) {
+        return new JTable(model) {
+            @Override
+            public boolean getScrollableTracksViewportWidth() {
+                Container parent = getParent();
+                return parent == null || getPreferredSize().width < parent.getWidth();
+            }
+        };
+    }
+
+    private static void ezarriZutabeZabalera(JTable taula, int colIndex, int minWidth, int prefWidth) {
+        var col = taula.getColumnModel().getColumn(colIndex);
+        col.setMinWidth(minWidth);
+        col.setPreferredWidth(prefWidth);
+    }
+
+    private static void doituBotoiZabalera(JButton btn, int minWidth, int height) {
+        if (btn == null) return;
+        btn.setPreferredSize(null);
+        Dimension pref = btn.getPreferredSize();
+        int width = Math.max(minWidth, pref.width + 16);
+        Dimension size = new Dimension(width, height);
+        btn.setPreferredSize(size);
+        btn.setMinimumSize(size);
     }
 
     private JButton sortuEskudiruTxipa(String testua, Runnable ekintza) {

@@ -98,20 +98,20 @@ public class SalmentaIkuspegia extends JFrame {
         JPanel sidebar = new JPanel();
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
         sidebar.setBackground(sidebarBg);
-        sidebar.setPreferredSize(new Dimension(270, 0));
-        sidebar.setMinimumSize(new Dimension(270, 0));
-        sidebar.setMaximumSize(new Dimension(270, Integer.MAX_VALUE));
+        sidebar.setPreferredSize(new Dimension(240, 0));
+        sidebar.setMinimumSize(new Dimension(240, 0));
+        sidebar.setMaximumSize(new Dimension(240, Integer.MAX_VALUE));
         sidebar.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, new Color(255, 255, 255, 18)));
 
-        JPanel logoPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 14));
+        JPanel logoPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 12));
         logoPanel.setBackground(sidebarBg);
         logoPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        logoPanel.setMaximumSize(new Dimension(270, 118));
+        logoPanel.setMaximumSize(new Dimension(240, 110));
 
         lblLogo = new JLabel();
         lblLogo.setCursor(new Cursor(Cursor.HAND_CURSOR));
         lblLogo.setToolTipText(I18n.t("admin.logo.tooltip"));
-        ImageIcon logo = UiTema.kargatuLogoa(206, 74);
+        ImageIcon logo = UiTema.kargatuLogoa(186, 66);
         if (logo != null) {
             lblLogo.setIcon(logo);
         } else {
@@ -152,9 +152,9 @@ public class SalmentaIkuspegia extends JFrame {
                 BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(255, 255, 255, 28)),
                 new EmptyBorder(14, 16, 16, 16)
         ));
-        userFooter.setMinimumSize(new Dimension(270, 118));
-        userFooter.setPreferredSize(new Dimension(270, 118));
-        userFooter.setMaximumSize(new Dimension(270, 118));
+        userFooter.setMinimumSize(new Dimension(240, 118));
+        userFooter.setPreferredSize(new Dimension(240, 118));
+        userFooter.setMaximumSize(new Dimension(240, 118));
         userFooter.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JPanel userInfo = new JPanel(new BorderLayout(10, 0));

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bermeoko Udala · Produktuen Katalogoa / Catálogo de Productos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <!-- Goiko Nabigazioa -->
+    <header class="navbar" id="top">
+        <div class="container navbar-inner">
+            <a href="#top" class="brand" aria-label="Bermeoko Udala">
+                <div class="brand-logo-wrap">
+                    <img src="/assets/logo.jpg" alt="Bermeoko Udala" class="brand-logo" onerror="this.style.display='none'">
+                </div>
+                <div class="brand-text">
+                    <span class="brand-name" data-i18n="brand.name">Bermeoko Udala</span>
+                    <span class="brand-sub" data-i18n="brand.sub">Katalogo Ofiziala</span>
+                </div>
+            </a>
+
+            <div class="navbar-actions">
+                <div class="sync-pill" id="sync-status" aria-live="polite">
+                    <span class="sync-dot"></span>
+                    <span id="sync-text" data-i18n="status.live">Zuzenean</span>
+                </div>
+
+                <button type="button" class="btn-icon" id="btn-refresh" title="Eguneratu / Actualizar">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                        <polyline points="21 3 21 9 15 9"/>
+                    </svg>
+                    <span data-i18n="btn.refresh">Eguneratu</span>
+                </button>
+
+                <div class="lang-switch" role="group" aria-label="Hizkuntza / Idioma">
+                    <button type="button" class="lang-btn active" data-lang="eu">EUS</button>
+                    <button type="button" class="lang-btn" data-lang="es">ES</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner Korporatiboa -->
+    <section class="hero">
+        <div class="hero-backdrop" aria-hidden="true">
+            <div class="hero-glow hero-glow-1"></div>
+            <div class="hero-glow hero-glow-2"></div>
+            <div class="hero-grid-pattern"></div>
+        </div>
+
+        <div class="container hero-content">
+            <div class="hero-badge">
+                <span class="anchor-dot" aria-hidden="true">⚓</span>
+                <span data-i18n="hero.badge">Bermeoko Udala · Bizkaia</span>
+            </div>
+
+            <h1 class="hero-title" data-i18n="hero.title">Bermeoko Produktu eta Oroigarrien Katalogoa</h1>
+            <p class="hero-subtitle" data-i18n="hero.subtitle">
+                Ezagutu gure herriko historia, musika, kontserbak, ekitaldietarako sarrerak eta produktu ofizialak, stocka zuzenean kontsultatuz.
+            </p>
+
+            <!-- Bilaketa barra -->
+            <div class="hero-search-wrap">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input type="search" id="search-input" autocomplete="off"
+                           placeholder="Bilatu izena, deskribapena edo kodea..."
+                           data-i18n-ph="search.placeholder">
+                    <button type="button" id="btn-clear-search" class="btn-clear-search hidden" aria-label="Garbitu">&times;</button>
+                </div>
+            </div>
+
+            <!-- Hero Estatistikak -->
+            <div class="hero-stats">
+                <div class="stat-pill">
+                    <span class="stat-value" id="stat-total">0</span>
+                    <span class="stat-label" data-i18n="stat.total">Produktu guztira</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-value" id="stat-categories">0</span>
+                    <span class="stat-label" data-i18n="stat.categories">Kategoria</span>
+                </div>
+                <div class="stat-pill stat-pill-highlight">
+                    <span class="stat-value" id="stat-available">0</span>
+                    <span class="stat-label" data-i18n="stat.available">Eskuragarri orain</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kantauri itsasoko olatuak -->
+        <div class="hero-waves" aria-hidden="true">
+            <svg viewBox="0 0 1440 110" preserveAspectRatio="none">
+                <path class="wave-back" d="M0,48 C240,95 480,10 720,52 C960,94 1200,22 1440,56 L1440,110 L0,110 Z"></path>
+                <path class="wave-front" d="M0,74 C280,28 540,102 840,62 C1080,30 1280,76 1440,64 L1440,110 L0,110 Z"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Katalogo Nagusia -->
+    <main class="container catalog-main">
+        <!-- Kategoriak eta Iragazkiak -->
+        <div class="toolbar">
+            <div class="category-pills" id="category-pills" role="tablist" aria-label="Kategoriak"></div>
+
+            <div class="toolbar-controls">
+                <label class="toggle-chip" for="chk-only-available">
+                    <input type="checkbox" id="chk-only-available">
+                    <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                    <span data-i18n="filter.available">Eskuragarri bakarrik</span>
+                </label>
+
+                <div class="select-wrap">
+                    <label for="sort-select" class="sr-only" data-i18n="sort.label">Ordenatu</label>
+                    <select id="sort-select" class="sort-select">
+                        <option value="name-asc" data-i18n="sort.name">Izena (A–Z)</option>
+                        <option value="price-asc" data-i18n="sort.price.asc">Prezioa: baxuenetik</option>
+                        <option value="price-desc" data-i18n="sort.price.desc">Prezioa: altuenetik</option>
+                        <option value="stock-desc" data-i18n="sort.stock.desc">Stock gehien</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-bar">
+            <p id="results-summary" class="results-summary"></p>
+        </div>
+
+        <!-- Karga Egoera (Skeleton) -->
+        <div id="loading-grid" class="product-grid" aria-hidden="true">
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+        </div>
+
+        <!-- Produktuen Sareta -->
+        <div id="product-grid" class="product-grid hidden"></div>
+
+        <!-- Egoera Hutsa / Errorea -->
+        <div id="empty-state" class="state-box hidden">
+            <div class="state-icon" id="state-icon">🔍</div>
+            <h2 id="state-title" data-i18n="empty.title">Ez da produkturik aurkitu</h2>
+            <p id="state-desc" data-i18n="empty.desc">Saiatu beste bilaketa bat egiten edo iragazkiak garbitzen.</p>
+            <button type="button" id="btn-reset-filters" class="btn-primary" data-i18n="btn.reset">Ikusi produktu guztiak</button>
+        </div>
+    </main>
+
+    <!-- Produktuaren Xehetasun Modala -->
+    <div id="product-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+            <button type="button" id="modal-close" class="modal-close" aria-label="Itxi">&times;</button>
+            <div class="modal-body">
+                <div class="modal-media" id="modal-media"></div>
+                <div class="modal-info">
+                    <div class="modal-meta-top">
+                        <span class="badge badge-category" id="modal-category"></span>
+                        <span class="badge badge-id" id="modal-id"></span>
+                    </div>
+                    <h2 id="modal-title" class="modal-title"></h2>
+                    <div class="modal-price-row">
+                        <span class="modal-price" id="modal-price"></span>
+                        <span class="stock-badge" id="modal-stock-badge"></span>
+                    </div>
+                    <p id="modal-description" class="modal-description"></p>
+
+                    <div class="modal-stock-grid">
+                        <div class="stock-box">
+                            <span class="stock-box-label" data-i18n="modal.stock.total">Stocka guztira</span>
+                            <span class="stock-box-value" id="modal-stock-total">0</span>
+                        </div>
+                        <div class="stock-box stock-box-amber">
+                            <span class="stock-box-label" data-i18n="modal.stock.reserved">Erreserbatuta</span>
+                            <span class="stock-box-value" id="modal-stock-reserved">0</span>
+                        </div>
+                        <div class="stock-box stock-box-emerald">
+                            <span class="stock-box-label" data-i18n="modal.stock.available">Eskuragarri</span>
+                            <span class="stock-box-value" id="modal-stock-available">0</span>
+                        </div>
+                    </div>
+
+                    <div class="modal-notice">
+                        <svg class="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                            <circle cx="12" cy="10" r="3"/>
+                        </svg>
+                        <span data-i18n="modal.pickup.info">Bermeoko Udaleko salmenta-puntuan eskuragarri (Turismo Bulegoa / Kultur Etxea, Bermeo).</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orri-oina -->
+    <footer class="footer">
+        <div class="footer-wave" aria-hidden="true">
+            <svg viewBox="0 0 1440 70" preserveAspectRatio="none">
+                <path d="M0,45 C360,0 720,75 1080,25 C1260,0 1380,20 1440,35 L1440,70 L0,70 Z"></path>
+            </svg>
+        </div>
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <div class="brand-logo-wrap footer-logo-wrap">
+                    <img src="/assets/logo.jpg" alt="Bermeoko Udala" class="brand-logo" onerror="this.style.display='none'">
+                </div>
+                <div>
+                    <strong data-i18n="brand.name">Bermeoko Udala</strong>
+                    <p data-i18n="footer.desc">Herritar eta bisitarientzako udal produktu-katalogo ofiziala.</p>
+                </div>
+            </div>
+
+            <div class="footer-meta">
+                <p id="footer-updated"></p>
+                <p class="footer-copy" data-i18n="footer.copy">Bermeo Salmenta v2.0.0 · Bermeo (Bizkaia)</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/app.js"></script>
+</body>
+</html>

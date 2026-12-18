@@ -17,12 +17,18 @@ public class ProduktuAukera {
     private final int stockMinimoa;
     private final String mota;
     private final int erreserbatuta;
+    private final boolean baduIrudia;
 
     public ProduktuAukera(String id, String izena, String deskribapena, double prezioa, int stock, int stockMinimoa, String mota) {
-        this(id, izena, deskribapena, prezioa, stock, stockMinimoa, mota, 0);
+        this(id, izena, deskribapena, prezioa, stock, stockMinimoa, mota, 0, false);
     }
 
     public ProduktuAukera(String id, String izena, String deskribapena, double prezioa, int stock, int stockMinimoa, String mota, int erreserbatuta) {
+        this(id, izena, deskribapena, prezioa, stock, stockMinimoa, mota, erreserbatuta, false);
+    }
+
+    public ProduktuAukera(String id, String izena, String deskribapena, double prezioa, int stock, int stockMinimoa,
+                          String mota, int erreserbatuta, boolean baduIrudia) {
         this.id = id;
         this.izena = izena;
         this.deskribapena = deskribapena != null ? deskribapena : "";
@@ -31,6 +37,7 @@ public class ProduktuAukera {
         this.stockMinimoa = stockMinimoa;
         this.mota = mota != null ? mota : "";
         this.erreserbatuta = Math.max(0, erreserbatuta);
+        this.baduIrudia = baduIrudia;
     }
 
     public String getId() { return id; }
@@ -42,6 +49,7 @@ public class ProduktuAukera {
     public String getMota() { return mota; }
     public int getErreserbatuta() { return erreserbatuta; }
     public int getStockErabilgarria() { return Math.max(0, stock - erreserbatuta); }
+    public boolean isBaduIrudia() { return baduIrudia; }
 
     public boolean batDator(String bilaketa) {
         if (bilaketa == null || bilaketa.trim().isEmpty()) {

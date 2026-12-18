@@ -134,7 +134,7 @@ public class Kontroladorea {
                         if (unekoErabiltzailea instanceof Administraria) {
                             hasiAdminPanela("MENUA");
                         } else if (unekoErabiltzailea instanceof Salmentaerabiltzailea) {
-                            hasiSalmentaPanela("MENUA", null, null);
+                            hasiSalmentaPanela("MENUA", null, null, null);
                         }
                     } else {
                         if (loginIkuspegia.isDisplayable()) {
@@ -384,7 +384,9 @@ public class Kontroladorea {
         );
     }
 
-    private void hasiSalmentaPanela(String hasierakoPanela, List<OrgakoLerroa> gordetakoOrga, Integer gordetakoItxaronekoId) {
+    private void hasiSalmentaPanela(String hasierakoPanela, List<OrgakoLerroa> gordetakoOrga,
+                                     Integer gordetakoItxaronekoId,
+                                     Map<String, Integer> jatorrizkoErreserbak) {
         salmentaIkuspegia = new SalmentaIkuspegia();
         salmentaIkuspegia.ezarriErabiltzailea(unekoErabiltzailea);
 
@@ -398,6 +400,9 @@ public class Kontroladorea {
         }
         if (gordetakoItxaronekoId != null) {
             salmentaBerriaPanela.ezarriUnekoItxaronekoId(gordetakoItxaronekoId);
+        }
+        if (jatorrizkoErreserbak != null && !jatorrizkoErreserbak.isEmpty()) {
+            salmentaBerriaPanela.ezarriItxaronekoJatorrizkoKantitateak(jatorrizkoErreserbak);
         }
 
         salmentaIkuspegia.gehituPanela(salmentaBerriaPanela, "SALMENTA_BERRIA");
@@ -505,10 +510,13 @@ public class Kontroladorea {
         String azkenPanela = salmentaIkuspegia.getUnekoPanela();
         List<OrgakoLerroa> lerroak = salmentaBerriaPanela != null ? salmentaBerriaPanela.lortuOrgakoLerroak() : null;
         Integer itxaronekoId = salmentaBerriaPanela != null ? salmentaBerriaPanela.getUnekoItxaronekoId() : null;
+        Map<String, Integer> jatorrizkoErreserbak = salmentaBerriaPanela != null
+                ? salmentaBerriaPanela.getItxaronekoJatorrizkoKantitateak()
+                : null;
         geldituTenporizadoreak();
         salmentaIkuspegia.dispose();
         salmentaIkuspegia = null;
-        hasiSalmentaPanela(azkenPanela, lerroak, itxaronekoId);
+        hasiSalmentaPanela(azkenPanela, lerroak, itxaronekoId, jatorrizkoErreserbak);
     }
 
     private void irekiProfila(JFrame owner, boolean isAdminFrame) {
@@ -917,6 +925,20 @@ public class Kontroladorea {
         artAldatuPanela.getTxtStockMinimoa().setText(m.getValueAt(fila, 5).toString());
         artAldatuPanela.ezarriMota(m.getValueAt(fila, 7).toString());
         artAldatuPanela.ezarriHautaketaEgoera(id);
+        artAldatuPanela.kargatuExistitzenDenIrudia(null, null);
+        LanAsinkronoa.exekutatu(
+                "irudiaKargatu",
+                () -> prodDao.lortuProduktuIrudia(id),
+                datuak -> {
+                    if (artAldatuPanela.isDisplayable() && id.equals(artAldatuPanela.getJatorrizkoId())) {
+                        artAldatuPanela.kargatuExistitzenDenIrudia(
+                                datuak != null ? datuak.getBytes() : null,
+                                datuak != null ? datuak.getMimeType() : null
+                        );
+                    }
+                },
+                null
+        );
     }
 
     private void proposatuIdBerriaAsync() {
@@ -1327,7 +1349,8 @@ public class Kontroladorea {
                 return;
             }
 
-            if (prodDao.gehituProduktua(id, izena, deskribapena, prezioa, stock, stockMinimoa, mota)) {
+            if (prodDao.gehituProduktua(id, izena, deskribapena, prezioa, stock, stockMinimoa, mota,
+                    artikuluBerriaPanela.getIrudiaBytes(), artikuluBerriaPanela.getIrudiaMota())) {
                 JOptionPane.showMessageDialog(artikuluBerriaPanela, I18n.tf("art.new.msg.ok", id));
                 artikuluBerriaPanela.garbituFormularioa();
                 proposatuIdBerriaAsync();
@@ -1400,7 +1423,8 @@ public class Kontroladorea {
             }
 
             Integer idKud = unekoErabiltzailea != null ? unekoErabiltzailea.getId() : null;
-            if (prodDao.eguneratuProduktua(jatorrizkoId, idBerria, izena, deskribapena, prezioa, stock, stockMinimoa, mota, idKud)) {
+            if (prodDao.eguneratuProduktua(jatorrizkoId, idBerria, izena, deskribapena, prezioa, stock, stockMinimoa, mota,
+                    idKud, artAldatuPanela.isIrudiaAldatuta(), artAldatuPanela.getIrudiaBytes(), artAldatuPanela.getIrudiaMota())) {
                 int delta = prodDao.getAzkenStockDoikuntza();
                 String msg = delta != 0 ? I18n.tf("art.edit.msg.ok.adj", delta) : I18n.t("art.edit.msg.ok");
                 JOptionPane.showMessageDialog(artAldatuPanela, msg);
@@ -1457,6 +1481,7 @@ public class Kontroladorea {
         artAldatuPanela.getTxtStockMinimoa().setText("");
         artAldatuPanela.getTxtBilatu().setText("");
         artAldatuPanela.getTaulaArtikuluak().clearSelection();
+        artAldatuPanela.garbituIrudia();
         artAldatuPanela.ezarriHautaketaEgoera(null);
     }
 
@@ -1630,11 +1655,7 @@ public class Kontroladorea {
         }
 
         int guztiraEskatuta = lehendikKantitatea + kantitatea;
-        if (guztiraEskatuta > hautatua.getStock()) {
-            String extra = lehendikKantitatea > 0 ? I18n.tf("pos.msg.already.in.cart", lehendikKantitatea) : "";
-            JOptionPane.showMessageDialog(salmentaBerriaPanela,
-                    I18n.tf("pos.msg.not.enough.stock", hautatua.getStock(), extra),
-                    I18n.t("pos.msg.not.enough.title"), JOptionPane.WARNING_MESSAGE);
+        if (!egiaztatuStockEtaErreserba(hautatua, guztiraEskatuta, lehendikKantitatea)) {
             return;
         }
 
@@ -1675,16 +1696,42 @@ public class Kontroladorea {
         }
 
         ProduktuAukera p = salmentaBerriaPanela.lortuProduktuaIdtik(id);
-        if (p != null && kantBerria > p.getStock()) {
-            JOptionPane.showMessageDialog(salmentaBerriaPanela,
-                    I18n.tf("pos.msg.not.enough.stock", p.getStock(), ""),
-                    I18n.t("pos.msg.not.enough.title"), JOptionPane.WARNING_MESSAGE);
+        if (delta > 0 && p != null && !egiaztatuStockEtaErreserba(p, kantBerria, unekoKant)) {
             return;
         }
 
         eredua.setValueAt(kantBerria, modelRow, 3);
         eredua.setValueAt(String.format(Locale.US, "%.2f", prezioa * kantBerria), modelRow, 4);
         eguneratuTotala();
+    }
+
+    private boolean egiaztatuStockEtaErreserba(ProduktuAukera p, int guztiraEskatuta, int lehendikKantitatea) {
+        if (p == null) {
+            return true;
+        }
+        int besteErr = salmentaBerriaPanela.lortuBesteErreserbatuta(p);
+        int libre = Math.max(0, p.getStock() - besteErr);
+
+        if (guztiraEskatuta > p.getStock()) {
+            String extra = (lehendikKantitatea > 0 ? I18n.tf("pos.msg.already.in.cart", lehendikKantitatea) : "")
+                    + (besteErr > 0 ? I18n.tf("pos.msg.reserved.extra", besteErr) : "");
+            JOptionPane.showMessageDialog(salmentaBerriaPanela,
+                    I18n.tf("pos.msg.not.enough.stock", p.getStock(), extra),
+                    I18n.t("pos.msg.not.enough.title"), JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+
+        if (besteErr > 0 && guztiraEskatuta > libre) {
+            String msg = I18n.tf("pos.msg.reserved.warn.body",
+                    p.getIzena(), besteErr, p.getStock(), besteErr, libre, guztiraEskatuta);
+            int konf = JOptionPane.showConfirmDialog(salmentaBerriaPanela,
+                    msg,
+                    I18n.t("pos.msg.reserved.warn.title"),
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.WARNING_MESSAGE);
+            return konf == JOptionPane.YES_OPTION;
+        }
+        return true;
     }
 
     private void kenduOrgakoLerroa() {
@@ -1946,6 +1993,9 @@ public class Kontroladorea {
             salmentaBerriaPanela.kargatuProduktuAukerak(katalogoa);
             salmentaBerriaPanela.kargatuOrgakoLerroak(baliozkoak);
             salmentaBerriaPanela.ezarriUnekoItxaronekoId(baliozkoak.isEmpty() ? null : idSalmenta);
+            if (!baliozkoak.isEmpty()) {
+                salmentaBerriaPanela.ezarriItxaronekoJatorrizkoLerroak(gordeak);
+            }
             eguneratuTotala();
             dialog.dispose();
 

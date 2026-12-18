@@ -5,6 +5,7 @@ import com.formdev.flatlaf.FlatLightLaf;
 import dao.ErabiltzaileaDAO;
 import model.Administraria;
 import model.Kudeatzailea;
+import model.OrgakoLerroa;
 import model.ProduktuAukera;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -384,19 +385,18 @@ class UiOsagaiakTest {
                 paleta.dispose();
             }
 
-            // 6. LoginIkuspegia 880x560 (hero ikusgai) vs 520x690 (hero ezkutatuta)
+            // 6. LoginIkuspegia leiho klasiko garbia (520x690)
             LoginIkuspegia login = new LoginIkuspegia();
             try {
                 login.addNotify();
-                login.setSize(880, 560);
-                login.validate();
-                login.doLayout();
-                assertTrue(login.getHeroPanel().isVisible());
-
                 login.setSize(520, 690);
                 login.validate();
                 login.doLayout();
-                assertFalse(login.getHeroPanel().isVisible());
+                assertEquals(520, login.getWidth());
+                assertEquals(690, login.getHeight());
+                assertTrue(login.getTestuErabiltzailea().isVisible());
+                assertTrue(login.getTestuPasahitza().isVisible());
+                assertTrue(login.getBotoiaSartu().isVisible());
             } finally {
                 login.dispose();
             }
@@ -470,5 +470,91 @@ class UiOsagaiakTest {
             assertEquals("4", aldatu.getTaulaArtikuluak().getValueAt(1, 6).toString());
             assertEquals("CD", aldatu.getTaulaArtikuluak().getValueAt(1, 7).toString());
         });
+    }
+
+    @Test
+    void irudiAukeratzaileaTest() throws Exception {
+        byte[] samplePng;
+        BufferedImage img = new BufferedImage(40, 40, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = img.createGraphics();
+        g2.setColor(UiTema.NAVY);
+        g2.fillRect(0, 0, 40, 40);
+        g2.dispose();
+        java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(img, "png", baos);
+        samplePng = baos.toByteArray();
+
+        SwingUtilities.invokeAndWait(() -> {
+            ArtikuluBerriaPanela berria = new ArtikuluBerriaPanela();
+            assertNotNull(berria.getBtnAukeratuIrudia());
+            assertNotNull(berria.getBtnKenduIrudia());
+            assertFalse(berria.getBtnKenduIrudia().isEnabled());
+            assertNull(berria.getIrudiaBytes());
+
+            berria.ezarriIrudia(samplePng, "image/png");
+            assertNotNull(berria.getIrudiaBytes());
+            assertEquals("image/png", berria.getIrudiaMota());
+            assertTrue(berria.getBtnKenduIrudia().isEnabled());
+
+            berria.garbituFormularioa();
+            assertNull(berria.getIrudiaBytes());
+            assertFalse(berria.getBtnKenduIrudia().isEnabled());
+
+            ArtikuluaAldatuPanela aldatu = new ArtikuluaAldatuPanela();
+            assertNotNull(aldatu.getBtnAukeratuIrudia());
+            assertNotNull(aldatu.getBtnKenduIrudia());
+            assertFalse(aldatu.getBtnAukeratuIrudia().isEnabled());
+
+            aldatu.ezarriHautaketaEgoera("LI-001");
+            assertTrue(aldatu.getBtnAukeratuIrudia().isEnabled());
+            aldatu.kargatuExistitzenDenIrudia(samplePng, "image/png");
+            assertFalse(aldatu.isIrudiaAldatuta());
+            assertTrue(aldatu.getBtnKenduIrudia().isEnabled());
+
+            aldatu.ezarriIrudiBerria(samplePng, "image/png");
+            assertTrue(aldatu.isIrudiaAldatuta());
+            aldatu.getBtnKenduIrudia().doClick();
+            assertNull(aldatu.getIrudiaBytes());
+            assertTrue(aldatu.isIrudiaAldatuta());
+        });
+    }
+
+    @Test
+    void tpvErreserbaKalkuluaEtaBotoiTestuOsoaTest() throws Exception {
+        for (String hizk : new String[]{I18n.EU, I18n.ES}) {
+            SwingUtilities.invokeAndWait(() -> {
+                I18n.setHizkuntza(hizk);
+                SalmentaBerriaPanela pos = new SalmentaBerriaPanela();
+
+                ProduktuAukera prod = new ProduktuAukera(
+                        "SA-600", "Sarrera Berezia", "Azoka", 5.0, 600, 10, "sarrera", 599
+                );
+                pos.kargatuProduktuAukerak(List.of(prod));
+                pos.eguneratuItxaronekoKopurua(12);
+
+                assertEquals(599, pos.lortuBesteErreserbatuta(prod));
+                assertEquals(1, pos.lortuErreserbarikGabeEskuragarri(prod));
+
+                // Itxaroneko salmenta propioa berreskuratzean, bere 599ak ez dira beste bezeroen erreserba gisa zenbatzen
+                pos.ezarriUnekoItxaronekoId(7);
+                pos.ezarriItxaronekoJatorrizkoLerroak(List.of(new OrgakoLerroa("SA-600", "Sarrera Berezia", 5.0, 599)));
+                assertEquals(0, pos.lortuBesteErreserbatuta(prod));
+                assertEquals(600, pos.lortuErreserbarikGabeEskuragarri(prod));
+
+                // TPV botoi nagusiek testu osoa erakusten dutela ("..." moztu gabe)
+                JButton[] botoiak = {
+                        pos.getBtnItxaronekoak(),
+                        pos.getBtnGehituOrgara(),
+                        pos.getBtnKenduLerroa(),
+                        pos.getBtnGarbituOrga(),
+                        pos.getBtnUtziItxaronean(),
+                        pos.getBtnBukatuSalmenta()
+                };
+                for (JButton btn : botoiak) {
+                    assertEquals(btn.getText(), kalkulatuErakutsitakoTestua(btn),
+                            "Botoiko testua moztu da (" + hizk + "): " + btn.getText());
+                }
+            });
+        }
     }
 }

@@ -4,6 +4,7 @@ import controller.Kontroladorea;
 import dao.ErabiltzaileaDAO;
 import util.AplikazioHobespenak;
 import util.I18n;
+import web.KatalogoWebZerbitzaria;
 
 import javax.swing.*;
 
@@ -12,6 +13,8 @@ public class Main {
         AplikazioHobespenak.kargatu();
         I18n.setHizkuntza(AplikazioHobespenak.getHizkuntza());
         UiTema.aplikatuGaia(AplikazioHobespenak.isModuIluna());
+        KatalogoWebZerbitzaria.abiaraziAtzekoPlanoan();
+        Runtime.getRuntime().addShutdownHook(new Thread(KatalogoWebZerbitzaria::gelditu));
 
         SwingUtilities.invokeLater(() -> {
             LoginIkuspegia loginVista = new LoginIkuspegia();

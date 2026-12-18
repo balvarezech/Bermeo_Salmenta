@@ -4,6 +4,7 @@ import Logger.LoggerHtml;
 import model.ArtikuluMota;
 import model.ProduktuAukera;
 import util.I18n;
+import util.IrudiKudeatzailea;
 
 import java.sql.*;
 import java.time.LocalDate;
@@ -84,24 +85,27 @@ public class ProduktuaDAO {
     public ArrayList<ProduktuAukera> lortuProduktuAukerak() {
         ArrayList<ProduktuAukera> lista = new ArrayList<>();
         String sql = "SELECT p.idProduktua, p.produktuIzena, COALESCE(p.deskribapena, '') AS deskribapena, "
-                   + "p.prezioa, p.stock, p.stock_minimoa, p.mota, " + SQL_ERRESERBATUTA
-                   + " FROM produktua p ORDER BY p.produktuIzena ASC, p.idProduktua ASC";
+                   + "p.prezioa, p.stock, p.stock_minimoa, p.mota, " + SQL_ERRESERBATUTA + ", "
+                   + "CASE WHEN p.irudia IS NOT NULL THEN 1 ELSE 0 END AS badu_irudia "
+                   + "FROM produktua p ORDER BY p.produktuIzena ASC, p.idProduktua ASC";
 
-        try (Connection kon = Konexioa.getKonexioa();
-             PreparedStatement ps = kon.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) {
-                lista.add(new ProduktuAukera(
-                        rs.getString("idProduktua"),
-                        rs.getString("produktuIzena"),
-                        rs.getString("deskribapena"),
-                        rs.getDouble("prezioa"),
-                        rs.getInt("stock"),
-                        rs.getInt("stock_minimoa"),
-                        rs.getString("mota"),
-                        rs.getInt("erreserbatuta")
-                ));
+        try (Connection kon = Konexioa.getKonexioa()) {
+            ziurtatuIrudiaZutabeak(kon);
+            try (PreparedStatement ps = kon.prepareStatement(sql);
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(new ProduktuAukera(
+                            rs.getString("idProduktua"),
+                            rs.getString("produktuIzena"),
+                            rs.getString("deskribapena"),
+                            rs.getDouble("prezioa"),
+                            rs.getInt("stock"),
+                            rs.getInt("stock_minimoa"),
+                            rs.getString("mota"),
+                            rs.getInt("erreserbatuta"),
+                            rs.getInt("badu_irudia") == 1
+                    ));
+                }
             }
         } catch (SQLException e) {
             System.err.println("Errorea produktu aukerak kargatzean: " + e.getMessage());
@@ -118,29 +122,126 @@ public class ProduktuaDAO {
             return null;
         }
         String sql = "SELECT p.idProduktua, p.produktuIzena, COALESCE(p.deskribapena, '') AS deskribapena, "
-                   + "p.prezioa, p.stock, p.stock_minimoa, p.mota, " + SQL_ERRESERBATUTA
-                   + " FROM produktua p WHERE p.idProduktua = ?";
-        try (Connection kon = Konexioa.getKonexioa();
-             PreparedStatement ps = kon.prepareStatement(sql)) {
-            ps.setString(1, idProduktua.trim());
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return new ProduktuAukera(
-                            rs.getString("idProduktua"),
-                            rs.getString("produktuIzena"),
-                            rs.getString("deskribapena"),
-                            rs.getDouble("prezioa"),
-                            rs.getInt("stock"),
-                            rs.getInt("stock_minimoa"),
-                            rs.getString("mota"),
-                            rs.getInt("erreserbatuta")
-                    );
+                   + "p.prezioa, p.stock, p.stock_minimoa, p.mota, " + SQL_ERRESERBATUTA + ", "
+                   + "CASE WHEN p.irudia IS NOT NULL THEN 1 ELSE 0 END AS badu_irudia "
+                   + "FROM produktua p WHERE p.idProduktua = ?";
+        try (Connection kon = Konexioa.getKonexioa()) {
+            ziurtatuIrudiaZutabeak(kon);
+            try (PreparedStatement ps = kon.prepareStatement(sql)) {
+                ps.setString(1, idProduktua.trim());
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return new ProduktuAukera(
+                                rs.getString("idProduktua"),
+                                rs.getString("produktuIzena"),
+                                rs.getString("deskribapena"),
+                                rs.getDouble("prezioa"),
+                                rs.getInt("stock"),
+                                rs.getInt("stock_minimoa"),
+                                rs.getString("mota"),
+                                rs.getInt("erreserbatuta"),
+                                rs.getInt("badu_irudia") == 1
+                        );
+                    }
                 }
             }
         } catch (SQLException e) {
             LoggerHtml.logError("Errorea produktua IDtik lortzean: " + idProduktua, e);
         }
         return null;
+    }
+
+    /**
+     * Produktu baten gordetako irudia eta MIME mota irakurtzen ditu, edo null irudirik ez badu.
+     */
+    public IrudiKudeatzailea.IrudiDatuak lortuProduktuIrudia(String idProduktua) {
+        if (idProduktua == null || idProduktua.trim().isEmpty()) {
+            return null;
+        }
+        String sql = "SELECT irudia, irudia_mota FROM produktua WHERE idProduktua = ?";
+        try (Connection kon = Konexioa.getKonexioa()) {
+            ziurtatuIrudiaZutabeak(kon);
+            try (PreparedStatement ps = kon.prepareStatement(sql)) {
+                ps.setString(1, idProduktua.trim());
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        byte[] bytes = rs.getBytes("irudia");
+                        String mime = rs.getString("irudia_mota");
+                        if (bytes != null && bytes.length > 0) {
+                            return new IrudiKudeatzailea.IrudiDatuak(
+                                    bytes,
+                                    (mime != null && !mime.isBlank()) ? mime : "image/jpeg"
+                            );
+                        }
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            LoggerHtml.logError("Errorea produktuaren irudia irakurtzean: " + idProduktua, e);
+        }
+        return null;
+    }
+
+    /**
+     * Produktu baten irudia eguneratzen edo kentzen du (irudia == null denean).
+     */
+    public boolean eguneratuProduktuIrudia(String idProduktua, byte[] irudia, String irudiaMota) {
+        if (idProduktua == null || idProduktua.trim().isEmpty()) {
+            return false;
+        }
+        String sql = "UPDATE produktua SET irudia = ?, irudia_mota = ? WHERE idProduktua = ?";
+        try (Connection kon = Konexioa.getKonexioa()) {
+            ziurtatuIrudiaZutabeak(kon);
+            try (PreparedStatement ps = kon.prepareStatement(sql)) {
+                ezarriIrudiaParametroak(ps, 1, 2, irudia, irudiaMota);
+                ps.setString(3, idProduktua.trim());
+                return ps.executeUpdate() > 0;
+            }
+        } catch (SQLException e) {
+            LoggerHtml.logError("Errorea produktuaren irudia eguneratzean: " + idProduktua, e);
+            return false;
+        }
+    }
+
+    private void ezarriIrudiaParametroak(PreparedStatement ps, int bytesIdx, int mimeIdx,
+                                         byte[] irudia, String irudiaMota) throws SQLException {
+        if (irudia != null && irudia.length > 0) {
+            ps.setBytes(bytesIdx, irudia);
+            ps.setString(mimeIdx, (irudiaMota != null && !irudiaMota.isBlank()) ? irudiaMota : "image/jpeg");
+        } else {
+            ps.setNull(bytesIdx, Types.BLOB);
+            ps.setNull(mimeIdx, Types.VARCHAR);
+        }
+    }
+
+    private void ziurtatuIrudiaZutabeak(Connection kon) {
+        if (!badagoZutabea(kon, "irudia")) {
+            try (Statement st = kon.createStatement()) {
+                st.execute("ALTER TABLE produktua ADD COLUMN irudia MEDIUMBLOB NULL");
+            } catch (SQLException ignored) {
+            }
+        }
+        if (!badagoZutabea(kon, "irudia_mota")) {
+            try (Statement st = kon.createStatement()) {
+                st.execute("ALTER TABLE produktua ADD COLUMN irudia_mota VARCHAR(50) NULL");
+            } catch (SQLException ignored) {
+            }
+        }
+    }
+
+    private boolean badagoZutabea(Connection kon, String colName) {
+        String sql = "SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS "
+                   + "WHERE LOWER(TABLE_SCHEMA) = LOWER(SCHEMA()) "
+                   + "AND LOWER(TABLE_NAME) = 'produktua' "
+                   + "AND LOWER(COLUMN_NAME) = ?";
+        try (PreparedStatement ps = kon.prepareStatement(sql)) {
+            ps.setString(1, colName.toLowerCase(Locale.ROOT));
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException ignored) {
+            return false;
+        }
     }
 
     /**
@@ -437,6 +538,14 @@ public class ProduktuaDAO {
      * Artikulu berri bat gehitzen du datu-basera erabiltzaileak zehaztutako ID pertsonalizatuarekin.
      */
     public boolean gehituProduktua(String id, String izena, String deskribapena, double prezioa, int stock, int stockMinimoa, String mota) {
+        return gehituProduktua(id, izena, deskribapena, prezioa, stock, stockMinimoa, mota, null, null);
+    }
+
+    /**
+     * Artikulu berri bat gehitzen du datu-basera, aukeran produktuaren irudia ere gordez.
+     */
+    public boolean gehituProduktua(String id, String izena, String deskribapena, double prezioa,
+                                   int stock, int stockMinimoa, String mota, byte[] irudia, String irudiaMota) {
         azkenErrorea = "";
         if (!baliozkoIdDa(id)) {
             azkenErrorea = I18n.t("dao.prod.err.id.invalid");
@@ -456,21 +565,25 @@ public class ProduktuaDAO {
             return false;
         }
 
-        String sql = "INSERT INTO produktua (idProduktua, produktuIzena, deskribapena, prezioa, stock, stock_minimoa, mota) VALUES (?, ?, ?, ?, ?, ?, ?)";
-        try (Connection kon = Konexioa.getKonexioa();
-             PreparedStatement ps = kon.prepareStatement(sql)) {
-            ps.setString(1, idGarbia);
-            ps.setString(2, izena.trim());
-            ps.setString(3, deskribapena != null ? deskribapena.trim() : "");
-            ps.setDouble(4, prezioa);
-            ps.setInt(5, stock);
-            ps.setInt(6, stockMinimoa);
-            ps.setString(7, mota != null ? ArtikuluMota.motaDatuBasera(mota) : "bestelakoak");
-            boolean ondo = ps.executeUpdate() > 0;
-            if (ondo) {
-                LoggerHtml.logActivity("Produktua gehitu da: " + idGarbia + " - " + izena);
+        String sql = "INSERT INTO produktua (idProduktua, produktuIzena, deskribapena, prezioa, stock, stock_minimoa, mota, irudia, irudia_mota) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (Connection kon = Konexioa.getKonexioa()) {
+            ziurtatuIrudiaZutabeak(kon);
+            try (PreparedStatement ps = kon.prepareStatement(sql)) {
+                ps.setString(1, idGarbia);
+                ps.setString(2, izena.trim());
+                ps.setString(3, deskribapena != null ? deskribapena.trim() : "");
+                ps.setDouble(4, prezioa);
+                ps.setInt(5, stock);
+                ps.setInt(6, stockMinimoa);
+                ps.setString(7, mota != null ? ArtikuluMota.motaDatuBasera(mota) : "bestelakoak");
+                ezarriIrudiaParametroak(ps, 8, 9, irudia, irudiaMota);
+                boolean ondo = ps.executeUpdate() > 0;
+                if (ondo) {
+                    LoggerHtml.logActivity("Produktua gehitu da: " + idGarbia + " - " + izena);
+                }
+                return ondo;
             }
-            return ondo;
         } catch (SQLException e) {
             azkenErrorea = I18n.tf("dao.prod.err.db.add", e.getMessage());
             System.err.println("Errorea produktua gehitzean: " + e.getMessage());
@@ -493,15 +606,24 @@ public class ProduktuaDAO {
      */
     public boolean eguneratuProduktua(String idZaharra, String idBerria, String izena, String deskribapena,
                                       double prezioa, int stock, int stockMinimoa, String mota) {
-        return eguneratuProduktua(idZaharra, idBerria, izena, deskribapena, prezioa, stock, stockMinimoa, mota, null);
+        return eguneratuProduktua(idZaharra, idBerria, izena, deskribapena, prezioa, stock, stockMinimoa, mota, null, false, null, null);
     }
 
     /**
-     * Artikulu baten datuak eguneratzen ditu transakzio atomikoan, eta stock-a aldatu bada
-     * doikuntza-mugimendu automatikoa ('sartu'/'irten') erregistratzen du stockmugimendua taulan.
+     * Artikulu baten datuak eguneratzen ditu transakzio atomikoan, aurreko irudia bere horretan mantenduz.
      */
     public boolean eguneratuProduktua(String idZaharra, String idBerria, String izena, String deskribapena,
                                       double prezioa, int stock, int stockMinimoa, String mota, Integer idKudeatzailea) {
+        return eguneratuProduktua(idZaharra, idBerria, izena, deskribapena, prezioa, stock, stockMinimoa, mota, idKudeatzailea, false, null, null);
+    }
+
+    /**
+     * Artikulu baten datuak eguneratzen ditu transakzio atomikoan (irudia aukeran eguneratuz/ezabatuz),
+     * eta stock-a aldatu bada doikuntza-mugimendu automatikoa ('sartu'/'irten') erregistratzen du.
+     */
+    public boolean eguneratuProduktua(String idZaharra, String idBerria, String izena, String deskribapena,
+                                      double prezioa, int stock, int stockMinimoa, String mota,
+                                      Integer idKudeatzailea, boolean irudiaAldatuta, byte[] irudia, String irudiaMota) {
         azkenErrorea = "";
         azkenStockDoikuntza = 0;
         if (idZaharra == null || idZaharra.trim().isEmpty()) {
@@ -530,13 +652,17 @@ public class ProduktuaDAO {
 
         String motaGarbia = mota != null ? ArtikuluMota.motaDatuBasera(mota) : "bestelakoak";
         String sqlAurkituStock = "SELECT stock FROM produktua WHERE idProduktua = ? FOR UPDATE";
-        String sqlUpdate = "UPDATE produktua SET idProduktua = ?, produktuIzena = ?, deskribapena = ?, prezioa = ?, stock = ?, stock_minimoa = ?, mota = ? "
-                + "WHERE idProduktua = ?";
+        String sqlUpdate = irudiaAldatuta
+                ? "UPDATE produktua SET idProduktua = ?, produktuIzena = ?, deskribapena = ?, prezioa = ?, stock = ?, stock_minimoa = ?, mota = ?, irudia = ?, irudia_mota = ? WHERE idProduktua = ?"
+                : "UPDATE produktua SET idProduktua = ?, produktuIzena = ?, deskribapena = ?, prezioa = ?, stock = ?, stock_minimoa = ?, mota = ? WHERE idProduktua = ?";
         String sqlMugimendua = "INSERT INTO stockmugimendua (idProduktua, idKudeatzailea, data, kantitatea, mota) VALUES (?, ?, ?, ?, ?)";
 
         Connection kon = null;
         try {
             kon = Konexioa.getKonexioa();
+            if (irudiaAldatuta) {
+                ziurtatuIrudiaZutabeak(kon);
+            }
             kon.setAutoCommit(false);
 
             int aurrekoStock;
@@ -560,7 +686,12 @@ public class ProduktuaDAO {
                 ps.setInt(5, stock);
                 ps.setInt(6, stockMinimoa);
                 ps.setString(7, motaGarbia);
-                ps.setString(8, zaharra);
+                if (irudiaAldatuta) {
+                    ezarriIrudiaParametroak(ps, 8, 9, irudia, irudiaMota);
+                    ps.setString(10, zaharra);
+                } else {
+                    ps.setString(8, zaharra);
+                }
                 if (ps.executeUpdate() <= 0) {
                     kon.rollback();
                     azkenErrorea = I18n.tf("dao.prod.err.not.found", zaharra);

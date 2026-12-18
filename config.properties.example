@@ -6,3 +6,4 @@ db.user=root
 db.password=rootpassword
 ui.theme=light
 ui.lang=eu
+web.port=8080
